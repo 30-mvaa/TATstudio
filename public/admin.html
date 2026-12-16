@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel · TAT Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#030817;--card:rgba(12,24,58,.7);--ink:#eaf2ff;--mut:#a3b5d8;--line:rgba(130,170,255,.18);--cyan:#19d3ff;--green:#5df02b;--red:#ff5d6c;--grad:linear-gradient(100deg,#1d5bff,#19d3ff 55%,#5df02b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(900px 600px at 10% -10%,#0d2160,transparent 60%),radial-gradient(700px 500px at 100% 100%,#0a3a3a55,transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.5 "Exo 2",system-ui,sans-serif;min-height:100vh}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:rgba(3,8,23,.6);font-weight:700;cursor:pointer;text-decoration:none;transition:border-color .2s,transform .15s}
+.btn:hover{border-color:var(--cyan)}.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--grad);border:0;color:#04102a}
+.btn.del{color:var(--red)}.btn.del:hover{border-color:var(--red)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+input,select,textarea{width:100%;background:rgba(3,8,23,.7);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px}
+textarea{min-height:84px;resize:vertical}
+label{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--mut)}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+#login form{width:min(400px,100%);background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;padding:30px;display:grid;gap:16px}
+#login img{height:54px;justify-self:start}
+#login h1{margin:0;font-size:26px}
+.err{color:var(--red);font-size:14px;min-height:1.2em;margin:0}
+/* app */
+#app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;padding:22px 16px;border-right:1px solid var(--line);background:rgba(3,8,23,.55);backdrop-filter:blur(12px);display:flex;flex-direction:column;gap:6px}
+aside img{height:44px;align-self:flex-start;margin:0 8px 18px}
+aside nav{display:grid;gap:4px}
+aside nav button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid transparent;background:none;color:var(--mut);font-weight:600;cursor:pointer;text-align:left}
+aside nav button:hover{color:var(--ink)}
+aside nav button[aria-current=true]{color:var(--ink);border-color:var(--cyan);background:#19d3ff12}
+aside nav button b{margin-left:auto;background:var(--green);color:#04102a;border-radius:999px;font-size:12px;padding:1px 8px}
+aside .foot{margin-top:auto;display:grid;gap:8px}
+main{padding:28px clamp(16px,3vw,40px) 120px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:22px}
+.top h2{margin:0;font-size:clamp(24px,3vw,32px)}
+.top p{margin:4px 0 0;color:var(--mut)}
+.card{background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;padding:22px;display:grid;gap:16px;margin-bottom:16px}
+.card h3{margin:0;font-size:18px;display:flex;align-items:center;gap:10px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.bi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bi .tg{font:600 11px "JetBrains Mono",monospace;color:var(--cyan);margin-left:6px}
+.itm{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:14px;background:rgba(3,8,23,.35)}
+.itm header{display:flex;align-items:center;gap:8px}
+.itm header strong{flex:1;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.img{display:flex;gap:14px;align-items:center}
+.img .pv{width:120px;aspect-ratio:16/10;border-radius:10px;border:1px dashed var(--line);background:#020615 center/cover no-repeat;flex:none;display:grid;place-items:center;color:var(--mut);font-size:12px}
+.img .ctl{display:grid;gap:8px;flex:1}
+.check{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ink)}
+.check input{width:22px;min-height:22px;height:22px;accent-color:#19d3ff}
+.bar{position:fixed;left:250px;right:0;bottom:0;padding:14px clamp(16px,3vw,40px);background:rgba(3,8,23,.88);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;justify-content:flex-end;z-index:5}
+.bar span{margin-right:auto;color:var(--mut);font-size:14px}
+.bar span.dirty{color:#ffd76b}
+.msg{display:grid;gap:6px}
+.msg .meta{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--mut);font-size:14px}
+.msg .meta b{color:var(--ink)}
+.msg p{margin:0;white-space:pre-wrap}
+.pill{font:600 12px "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--cyan)}
+.empty{color:var(--mut);text-align:center;padding:30px;border:1px dashed var(--line);border-radius:14px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);opacity:0;background:#0b1a44;border:1px solid var(--cyan);padding:12px 18px;border-radius:12px;font-weight:600;transition:.3s;z-index:9;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}.toast.bad{border-color:var(--red)}
+.hint{color:var(--mut);font-size:14px;margin:0}
+@media(max-width:900px){#app{grid-template-columns:1fr}aside{position:sticky;top:0;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px;z-index:6}aside img{height:34px;margin:0 6px}aside nav{display:flex;overflow-x:auto;flex:1 1 100%;order:3}aside nav button{flex:none}aside .foot{margin:0 0 0 auto;display:flex}.bar{left:0}.row,.row3,.bi{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="login" hidden>
+<form id="lf">
+<img src="logo.webp" alt="TAT Studio">
+<h1>Panel de administración</h1>
+<label>Contraseña<input type="password" id="lp" autocomplete="current-password" required></label>
+<p class="err" id="le" role="alert"></p>
+<button class="btn pri" type="submit">Entrar</button>
+</form>
+</section>
+
+<div id="app" hidden>
+<aside>
+<img src="logo.webp" alt="TAT Studio">
+<nav id="tabs" aria-label="Secciones del panel"></nav>
+<div class="foot"><a class="btn sm" href="/" target="_blank" rel="noopener">Ver sitio ↗</a><button class="btn sm" id="out" type="button">Cerrar sesión</button></div>
+</aside>
+<main id="main"></main>
+<div class="bar"><span id="st">Sin cambios</span><button class="btn" id="undo" type="button">Descartar</button><button class="btn pri" id="save" type="button">Guardar cambios</button></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="defaults.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+let DATA=null,SAVED='',tab='inicio',msgs=[];
+
+/* ---------- utilidades ---------- */
+function toast(t,bad){const el=$('#toast');el.textContent=t;el.classList.toggle('bad',!!bad);el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2600)}
+async function api(path,opt={}){const r=await fetch(path,{credentials:'same-origin',...opt});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw Object.assign(new Error(j.error||('Error '+r.status)),{status:r.status});return j}
+const get=(path)=>path.split('.').reduce((o,k)=>o?.[k],DATA);
+function set(path,val){const ks=path.split('.');let o=DATA;ks.slice(0,-1).forEach(k=>{o[k]??={};o=o[k]});o[ks.at(-1)]=val;markDirty()}
+function markDirty(){const d=JSON.stringify(DATA)!==SAVED;const s=$('#st');s.textContent=d?'Tienes cambios sin guardar':'Todo guardado';s.classList.toggle('dirty',d)}
+function merge(base,over){if(Array.isArray(base))return Array.isArray(over)?over:base;if(base&&typeof base==='object'){const o={...base};for(const k in over||{})o[k]=k in base?merge(base[k],over[k]):over[k];return o}return over??base}
+
+/* campos */
+const txt=(label,path,ph='')=>`<label>${label}<input data-p="${path}" value="${esc(get(path))}" placeholder="${esc(ph)}"></label>`;
+const area=(label,path)=>`<label>${label}<textarea data-p="${path}">${esc(get(path))}</textarea></label>`;
+const bi=(label,path,big)=>`<div class="bi">${['es','en'].map(l=>`<label>${label}<span class="tg">${l.toUpperCase()}</span>${big?`<textarea data-p="${path}.${l}">${esc(get(path+'.'+l))}</textarea>`:`<input data-p="${path}.${l}" value="${esc(get(path+'.'+l))}">`}</label>`).join('')}</div>`;
+const imgf=(label,path)=>{const v=get(path)||'';return `<div class="img"><div class="pv" style="${v?`background-image:url('${esc(v)}')`:''}">${v?'':'sin imagen'}</div><div class="ctl"><label>${label}<input data-p="${path}" value="${esc(v)}" placeholder="Sube una imagen o pega un enlace https://"></label><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn sm" style="display:inline-flex;color:var(--ink)">Subir imagen<input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" data-up="${path}" hidden></label>${v?`<button class="btn sm del" type="button" data-clear="${path}">Quitar</button>`:''}</div></div></div>`};
+const listHead=(title,i,n,list)=>`<header><strong>${esc(title)||'(sin título)'}</strong><button class="btn sm" type="button" data-mv="${list}:${i}:-1" ${i===0?'disabled':''} aria-label="Subir">↑</button><button class="btn sm" type="button" data-mv="${list}:${i}:1" ${i===n-1?'disabled':''} aria-label="Bajar">↓</button><button class="btn sm del" type="button" data-rm="${list}:${i}">Eliminar</button></header>`;
+
+/* ---------- pestañas ---------- */
+const CATS=[['diseno','Diseño'],['desarrollo','Desarrollo'],['seo','Google y SEO'],['cuentas','Precios y cuentas'],['soporte','Soporte']];
+const TABS={
+ inicio:['Inicio',()=>`<div class="top"><div><h2>Portada</h2><p>Textos principales de la página de inicio, en español e inglés.</p></div></div>
+  <div class="card">${bi('Lema','hero.lema')}${bi('Título (parte blanca)','hero.t1')}${bi('Título (parte en color)','hero.t2')}${bi('Descripción','hero.p',1)}</div>`],
+ redes:['Redes sociales',()=>`<div class="top"><div><h2>Redes sociales</h2><p>Pega el enlace completo de cada perfil. Si lo dejas vacío, la tarjeta muestra “Muy pronto”.</p></div></div>
+  <div class="card">${txt('Facebook','redes.facebook','https://facebook.com/tatstudio')}${txt('Instagram','redes.instagram','https://instagram.com/tatstudio')}${txt('TikTok','redes.tiktok','https://tiktok.com/@tatstudio')}${txt('LinkedIn','redes.linkedin','https://linkedin.com/company/tatstudio')}</div>`],
+ proyectos:['Proyectos',()=>`<div class="top"><div><h2>Proyectos</h2><p>Casos de éxito: reto, solución y resultado. El orden aquí es el orden en la web.</p></div><button class="btn pri" type="button" data-add="proyectos">+ Agregar proyecto</button></div>
+  ${(DATA.proyectos||[]).map((p,i,a)=>`<div class="itm">${listHead(p.name,i,a.length,'proyectos')}
+   <div class="row">${txt('Nombre','proyectos.'+i+'.name')}${txt('Enlace al sitio (opcional)','proyectos.'+i+'.url','https://')}</div>
+   ${imgf('Captura','proyectos.'+i+'.img')}
+   ${bi('Etiqueta','proyectos.'+i+'.tag')}${bi('Reto','proyectos.'+i+'.reto',1)}${bi('Solución','proyectos.'+i+'.sol',1)}${bi('Resultado','proyectos.'+i+'.res',1)}
+   ${txt('Tecnologías (separadas por coma)','proyectos.'+i+'.tech')}</div>`).join('')||'<div class="empty">Aún no hay proyectos.</div>'}`],
+ testimonios:['Testimonios',()=>`<div class="top"><div><h2>Testimonios</h2><p>Solo testimonios reales de tus clientes. La sección aparece en la web cuando hay al menos uno.</p></div><button class="btn pri" type="button" data-add="testimonios">+ Agregar testimonio</button></div>
+  ${(DATA.testimonios||[]).map((t,i,a)=>`<div class="itm">${listHead(t.nombre,i,a.length,'testimonios')}${area('Testimonio','testimonios.'+i+'.texto')}<div class="row">${txt('Nombre','testimonios.'+i+'.nombre')}${txt('Empresa o cargo','testimonios.'+i+'.empresa')}</div>${imgf('Foto (opcional)','testimonios.'+i+'.foto')}</div>`).join('')||'<div class="empty">Aún no hay testimonios.</div>'}`],
+ secciones:['Secciones nuevas',()=>`<div class="top"><div><h2>Secciones nuevas</h2><p>Agrega bloques propios (una promoción, un servicio nuevo, un anuncio). Aparecen antes de “Síguenos en redes”.</p></div><button class="btn pri" type="button" data-add="secciones">+ Agregar sección</button></div>
+  ${(DATA.secciones||[]).map((s,i,a)=>`<div class="itm">${listHead(s.titulo?.es,i,a.length,'secciones')}
+   <label class="check"><input type="checkbox" data-pc="secciones.${i}.visible" ${s.visible!==false?'checked':''}> Visible en la web</label>
+   ${bi('Título','secciones.'+i+'.titulo')}${bi('Texto','secciones.'+i+'.texto',1)}${imgf('Imagen (opcional)','secciones.'+i+'.img')}
+   <div class="row">${bi('Texto del botón (opcional)','secciones.'+i+'.boton')}${txt('Enlace del botón','secciones.'+i+'.enlace','https://… o #contacto')}</div>
+   <label>Diseño<select data-p="secciones.${i}.estilo">${[['img-der','Imagen a la derecha'],['img-izq','Imagen a la izquierda'],['centro','Texto centrado']].map(([v,t])=>`<option value="${v}" ${s.estilo===v?'selected':''}>${t}</option>`).join('')}</select></label></div>`).join('')||'<div class="empty">Aún no agregaste secciones.</div>'}`],
+ faq:['Preguntas frecuentes',()=>`<div class="top"><div><h2>Preguntas frecuentes</h2><p>El buscador y el chat de TAT-Bot usan estas respuestas.</p></div><button class="btn pri" type="button" data-add="faq">+ Agregar pregunta</button></div>
+  ${(DATA.faq||[]).map((f,i,a)=>`<div class="itm">${listHead(f.q?.es,i,a.length,'faq')}<label>Categoría<select data-p="faq.${i}.cat">${CATS.map(([v,t])=>`<option value="${v}" ${f.cat===v?'selected':''}>${t}</option>`).join('')}</select></label>${bi('Pregunta','faq.'+i+'.q')}${bi('Respuesta','faq.'+i+'.a',1)}</div>`).join('')}`],
+ mensajes:['Mensajes',()=>`<div class="top"><div><h2>Mensajes recibidos</h2><p>Copia de lo que envían por el formulario y el cotizador (además de WhatsApp). Se guardan 6 meses.</p></div><button class="btn" type="button" id="reload">Actualizar</button></div>
+  ${msgs.length?msgs.map(m=>`<div class="card msg"><div class="meta"><b>${esc(m.nombre)}</b><span>${esc(m.contacto)}</span><span>${new Date(m.fecha).toLocaleString()}</span><span class="pill">${esc(m.origen||'formulario')}</span></div>${m.tipo?`<p><b>Interés:</b> ${esc(m.tipo)}</p>`:''}${m.web?`<p><b>Web:</b> ${esc(m.web)}</p>`:''}${m.mensaje?`<p>${esc(m.mensaje)}</p>`:''}<div><button class="btn sm del" type="button" data-delmsg="${esc(m.id)}">Borrar</button></div></div>`).join(''):'<div class="empty">Todavía no hay mensajes.</div>'}`],
+ ajustes:['Ajustes',()=>`<div class="top"><div><h2>Ajustes</h2><p>Datos de contacto usados en toda la web.</p></div></div>
+  <div class="card">${txt('Número de WhatsApp (con código de país, solo números)','contacto.whatsapp','593998662662')}<p class="hint">Ejemplo: 593998662662. Este número no se muestra en la web; solo se usa en los enlaces de WhatsApp.</p></div>
+  <div class="card"><h3>Copia de seguridad</h3><p class="hint">Descarga todo el contenido como archivo o restáuralo a los valores iniciales.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="copyjson">Copiar contenido (JSON)</button><button class="btn del" type="button" id="reset">Volver al contenido inicial</button></div></div>`]
+};
+const NEW={
+ proyectos:()=>({name:'Nuevo proyecto',url:'',img:'',tag:{es:'',en:''},reto:{es:'',en:''},sol:{es:'',en:''},res:{es:'',en:''},tech:''}),
+ testimonios:()=>({texto:'',nombre:'',empresa:'',foto:''}),
+ secciones:()=>({id:'s'+Date.now().toString(36),visible:true,titulo:{es:'Nueva sección',en:'New section'},texto:{es:'',en:''},img:'',boton:{es:'',en:''},enlace:'',estilo:'img-der'}),
+ faq:()=>({cat:'diseno',q:{es:'',en:''},a:{es:'',en:''}})
+};
+
+function renderTabs(){$('#tabs').innerHTML=Object.entries(TABS).map(([k,[t]])=>`<button type="button" data-tab="${k}" aria-current="${k===tab}">${t}${k==='mensajes'&&msgs.length?`<b>${msgs.length}</b>`:''}</button>`).join('')}
+function render(){renderTabs();const y=scrollY;$('#main').innerHTML=TABS[tab][1]();scrollTo(0,y)}
+
+/* ---------- eventos ---------- */
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;render();scrollTo(0,0);if(tab==='mensajes')loadMsgs()});
+$('#main').addEventListener('input',e=>{const p=e.target.dataset.p;if(!p)return;set(p,e.target.value);
+ if(p.endsWith('.name')||p.endsWith('.nombre')||p.endsWith('titulo.es')||p.endsWith('q.es')){const h=e.target.closest('.itm')?.querySelector('header strong');if(h)h.textContent=e.target.value||'(sin título)'}
+ if(e.target.closest('.img')){const pv=e.target.closest('.img').querySelector('.pv');pv.style.backgroundImage=e.target.value?`url('${e.target.value.replace(/'/g,'%27')}')`:'';pv.textContent=e.target.value?'':'sin imagen'}});
+$('#main').addEventListener('change',async e=>{
+ const t=e.target;
+ if(t.dataset.pc){set(t.dataset.pc,t.checked);return}
+ if(t.dataset.p&&t.tagName==='SELECT'){set(t.dataset.p,t.value);return}
+ if(t.dataset.up){const f=t.files[0];if(!f)return;if(f.size>5*1024*1024){toast('La imagen supera 5 MB',1);return}
+  const fd=new FormData();fd.append('file',f);toast('Subiendo imagen…');
+  try{const r=await api('/api/upload',{method:'POST',body:fd});set(t.dataset.up,r.url);render();toast('Imagen subida. Recuerda guardar.')}catch(err){toast(err.message,1)}}
+});
+$('#main').addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.add){DATA[b.dataset.add]=[...(DATA[b.dataset.add]||[]),NEW[b.dataset.add]()];markDirty();render();scrollTo(0,document.body.scrollHeight);return}
+ if(b.dataset.rm){const [l,i]=b.dataset.rm.split(':');const it=DATA[l][+i];const name=it.name||it.nombre||it.titulo?.es||it.q?.es||'este elemento';if(!confirmBox(`¿Eliminar “${name}”? Podrás descartarlo antes de guardar.`))return;DATA[l].splice(+i,1);markDirty();render();return}
+ if(b.dataset.mv){const [l,i,d]=b.dataset.mv.split(':');const a=DATA[l],j=+i+ +d;[a[+i],a[j]]=[a[j],a[+i]];markDirty();render();return}
+ if(b.dataset.clear){set(b.dataset.clear,'');render();return}
+ if(b.dataset.delmsg){if(!confirmBox('¿Borrar este mensaje para siempre?'))return;try{await api('/api/messages/'+encodeURIComponent(b.dataset.delmsg),{method:'DELETE'});msgs=msgs.filter(m=>m.id!==b.dataset.delmsg);render();toast('Mensaje borrado')}catch(err){toast(err.message,1)}return}
+ if(b.id==='reload'){loadMsgs();return}
+ if(b.id==='copyjson'){try{await navigator.clipboard.writeText(JSON.stringify(DATA,null,2));toast('Contenido copiado')}catch(err){toast('No se pudo copiar',1)}return}
+ if(b.id==='reset'){if(!confirmBox('Esto reemplaza todo por el contenido inicial. Se aplica al guardar. ¿Continuar?'))return;DATA=clone(window.TAT_DEFAULTS);markDirty();render();toast('Contenido inicial cargado. Guarda para aplicarlo.')}
+});
+/* confirmación propia (los diálogos del navegador pueden estar bloqueados) */
+let pendingOK=false;
+function confirmBox(text){if(pendingOK){pendingOK=false;return true}
+ const ok=window.__tatConfirm?window.__tatConfirm(text):(()=>{try{return confirm(text)}catch(e){return true}})();return ok}
+
+$('#save').addEventListener('click',async()=>{
+ const btn=$('#save');btn.disabled=true;btn.textContent='Guardando…';
+ try{const r=await api('/api/content',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(DATA)});DATA.updatedAt=r.updatedAt;SAVED=JSON.stringify(DATA);markDirty();toast('Cambios publicados en la web ✓')}
+ catch(err){if(err.status===401){showLogin('Tu sesión venció. Entra de nuevo; tus cambios siguen aquí.')}else toast(err.message,1)}
+ finally{btn.disabled=false;btn.textContent='Guardar cambios'}
+});
+$('#undo').addEventListener('click',()=>{DATA=JSON.parse(SAVED);markDirty();render();toast('Cambios descartados')});
+addEventListener('beforeunload',e=>{if(DATA&&JSON.stringify(DATA)!==SAVED){e.preventDefault();e.returnValue=''}});
+$('#out').addEventListener('click',async()=>{await api('/api/logout',{method:'POST'}).catch(()=>{});location.reload()});
+
+/* ---------- sesión y carga ---------- */
+function showLogin(msg){$('#login').hidden=false;$('#le').textContent=msg||'';$('#lp').focus()}
+$('#lf').addEventListener('submit',async e=>{e.preventDefault();$('#le').textContent='';
+ try{await api('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:$('#lp').value})});$('#lp').value='';$('#login').hidden=true;if(!DATA)await start();else $('#app').hidden=false}
+ catch(err){$('#le').textContent=err.message}});
+async function loadMsgs(){try{msgs=(await api('/api/messages')).items||[];if(tab==='mensajes')render();else renderTabs()}catch(err){if(err.status!==401)toast(err.message,1)}}
+async function start(){
+ const c=await api('/api/content').catch(()=>({}));
+ DATA=merge(clone(window.TAT_DEFAULTS),c);delete DATA.updatedAt;
+ SAVED=JSON.stringify(DATA);$('#app').hidden=false;render();markDirty();loadMsgs();
+}
+(async()=>{try{const s=await api('/api/session');if(s.authed)await start();else showLogin()}catch(err){showLogin('No se pudo conectar con el servidor: '+err.message)}})();
+}
+</script>
+</body>
+</html>
