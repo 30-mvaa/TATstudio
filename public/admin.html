@@ -2,9 +2,17 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Panel · TAT Studio</title>
+<link rel="manifest" href="/admin.webmanifest">
+<meta name="theme-color" content="#030817">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TAT Panel">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -68,6 +76,13 @@ main{padding:28px clamp(16px,3vw,40px) 120px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);opacity:0;background:#0b1a44;border:1px solid var(--cyan);padding:12px 18px;border-radius:12px;font-weight:600;transition:.3s;z-index:9;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}.toast.bad{border-color:var(--red)}
 .hint{color:var(--mut);font-size:14px;margin:0}
+.bio{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:14px;border:1px solid var(--cyan);background:#19d3ff14;color:var(--ink);font-weight:700;font-size:16px;cursor:pointer}
+.bio svg{width:26px;height:26px;stroke:var(--cyan);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.dev{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(3,8,23,.35)}
+.dev div{flex:1}.dev b{display:block}.dev small{color:var(--mut)}
+body{padding-top:env(safe-area-inset-top)}
+.bar{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 @media(max-width:900px){#app{grid-template-columns:1fr}aside{position:sticky;top:0;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px;z-index:6}aside img{height:34px;margin:0 6px}aside nav{display:flex;overflow-x:auto;flex:1 1 100%;order:3}aside nav button{flex:none}aside .foot{margin:0 0 0 auto;display:flex}.bar{left:0}.row,.row3,.bi{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -78,6 +93,8 @@ main{padding:28px clamp(16px,3vw,40px) 120px}
 <form id="lf">
 <img src="logo.webp" alt="TAT Studio">
 <h1>Panel de administración</h1>
+<button type="button" class="bio" id="bio" hidden><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9v1M15 9v1M12 9v4h-1M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg><span>Entrar con Face ID o huella</span></button>
+<div class="or" id="bioor" hidden>o con contraseña</div>
 <label>Contraseña<input type="password" id="lp" autocomplete="current-password" required></label>
 <p class="err" id="le" role="alert"></p>
 <button class="btn pri" type="submit">Entrar</button>
@@ -101,7 +118,28 @@ main{padding:28px clamp(16px,3vw,40px) 120px}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
-let DATA=null,SAVED='',tab='inicio',msgs=[];
+let DATA=null,SAVED='',tab='inicio',msgs=[],pk=[],deferredInstall=null;
+/* ---------- app instalable ---------- */
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw-admin.js').catch(()=>{});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(tab==='ajustes'&&DATA)render()});
+const guessDevice=()=>{const u=navigator.userAgent;return /iphone/i.test(u)?'iPhone':/ipad/i.test(u)?'iPad':/android/i.test(u)?'Celular Android':/mac/i.test(u)?'Mac':/windows/i.test(u)?'PC Windows':'Mi dispositivo'};
+/* ---------- llaves de acceso (Face ID / huella) ---------- */
+const b64u={enc:b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec:s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}};
+async function pkRegister(){
+ const o=await api('/api/passkey/register-options',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});
+ const pub=o.publicKey;pub.challenge=b64u.dec(pub.challenge);pub.user.id=b64u.dec(pub.user.id);pub.excludeCredentials=pub.excludeCredentials.map(c=>({...c,id:b64u.dec(c.id)}));
+ const c=await navigator.credentials.create({publicKey:pub});
+ await api('/api/passkey/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({challengeId:o.challengeId,name:(document.getElementById('pkname')?.value||guessDevice()).trim(),credential:{id:c.id,response:{clientDataJSON:b64u.enc(c.response.clientDataJSON),attestationObject:b64u.enc(c.response.attestationObject)}}})});
+}
+async function pkLogin(){
+ const o=await api('/api/passkey/login-options',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});
+ const pub=o.publicKey;pub.challenge=b64u.dec(pub.challenge);pub.allowCredentials=pub.allowCredentials.map(c=>({...c,id:b64u.dec(c.id)}));
+ const c=await navigator.credentials.get({publicKey:pub});
+ await api('/api/passkey/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({challengeId:o.challengeId,credential:{id:c.id,response:{clientDataJSON:b64u.enc(c.response.clientDataJSON),authenticatorData:b64u.enc(c.response.authenticatorData),signature:b64u.enc(c.response.signature)}}})});
+}
+async function loadPk(){try{pk=(await api('/api/passkey/list')).items||[];if(tab==='ajustes')render()}catch(e){}}
+const pkErr=e=>e&&e.name==='NotAllowedError'?'Se canceló o no se confirmó tu identidad.':e&&e.name==='InvalidStateError'?'Este dispositivo ya está activado.':(e&&e.message)||'No se pudo completar.';
 
 /* ---------- utilidades ---------- */
 function toast(t,bad){const el=$('#toast');el.textContent=t;el.classList.toggle('bad',!!bad);el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2600)}
@@ -145,6 +183,10 @@ const TABS={
   ${msgs.length?msgs.map(m=>`<div class="card msg"><div class="meta"><b>${esc(m.nombre)}</b><span>${esc(m.contacto)}</span><span>${new Date(m.fecha).toLocaleString()}</span><span class="pill">${esc(m.origen||'formulario')}</span></div>${m.tipo?`<p><b>Interés:</b> ${esc(m.tipo)}</p>`:''}${m.web?`<p><b>Web:</b> ${esc(m.web)}</p>`:''}${m.mensaje?`<p>${esc(m.mensaje)}</p>`:''}<div><button class="btn sm del" type="button" data-delmsg="${esc(m.id)}">Borrar</button></div></div>`).join(''):'<div class="empty">Todavía no hay mensajes.</div>'}`],
  ajustes:['Ajustes',()=>`<div class="top"><div><h2>Ajustes</h2><p>Datos de contacto usados en toda la web.</p></div></div>
   <div class="card">${txt('Número de WhatsApp (con código de país, solo números)','contacto.whatsapp','593998662662')}<p class="hint">Ejemplo: 593998662662. Este número no se muestra en la web; solo se usa en los enlaces de WhatsApp.</p></div>
+  <div class="card"><h3>Entrar con Face ID, huella o bloqueo del celular</h3><p class="hint">Activa el acceso biométrico en cada celular o computadora que uses. Tu cara o huella nunca salen del dispositivo: el servidor solo guarda una llave pública.</p>
+   <div id="pklist" style="display:grid;gap:10px">${pk.length?pk.map(k=>`<div class="dev"><div><b>${esc(k.name)}</b><small>Activado ${new Date(k.created).toLocaleDateString()}${k.lastUsed?' · último uso '+new Date(k.lastUsed).toLocaleString():''}</small></div><button class="btn sm del" type="button" data-delpk="${esc(k.id)}">Quitar</button></div>`).join(''):'<p class="hint">Aún no hay dispositivos activados.</p>'}</div>
+   ${window.PublicKeyCredential?`<div class="row"><label>Nombre de este dispositivo<input id="pkname" value="${esc(guessDevice())}"></label><div style="align-self:end"><button class="btn pri" type="button" id="pkadd" style="width:100%">Activar en este dispositivo</button></div></div>`:'<p class="hint">Este navegador no admite llaves de acceso.</p>'}</div>
+  <div class="card"><h3>Instalar como app</h3>${isStandalone()?'<p class="hint">Ya estás usando el panel como app. ✓</p>':`<p class="hint" id="insthint">${/iphone|ipad|ipod/i.test(navigator.userAgent)?'En iPhone o iPad: abre esta página en <b>Safari</b>, toca el botón <b>Compartir</b> y elige <b>Agregar a pantalla de inicio</b>.':'En Android o computadora: pulsa el botón de abajo o, en el menú del navegador, elige <b>Instalar app</b>.'}</p>${deferredInstall?'<button class="btn pri" type="button" id="instbtn">Instalar TAT Panel</button>':''}`}</div>
   <div class="card"><h3>Copia de seguridad</h3><p class="hint">Descarga todo el contenido como archivo o restáuralo a los valores iniciales.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="copyjson">Copiar contenido (JSON)</button><button class="btn del" type="button" id="reset">Volver al contenido inicial</button></div></div>`]
 };
 const NEW={
@@ -158,7 +200,7 @@ function renderTabs(){$('#tabs').innerHTML=Object.entries(TABS).map(([k,[t]])=>`
 function render(){renderTabs();const y=scrollY;$('#main').innerHTML=TABS[tab][1]();scrollTo(0,y)}
 
 /* ---------- eventos ---------- */
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;render();scrollTo(0,0);if(tab==='mensajes')loadMsgs()});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;render();scrollTo(0,0);if(tab==='mensajes')loadMsgs();if(tab==='ajustes')loadPk()});
 $('#main').addEventListener('input',e=>{const p=e.target.dataset.p;if(!p)return;set(p,e.target.value);
  if(p.endsWith('.name')||p.endsWith('.nombre')||p.endsWith('titulo.es')||p.endsWith('q.es')){const h=e.target.closest('.itm')?.querySelector('header strong');if(h)h.textContent=e.target.value||'(sin título)'}
  if(e.target.closest('.img')){const pv=e.target.closest('.img').querySelector('.pv');pv.style.backgroundImage=e.target.value?`url('${e.target.value.replace(/'/g,'%27')}')`:'';pv.textContent=e.target.value?'':'sin imagen'}});
@@ -178,6 +220,9 @@ $('#main').addEventListener('click',async e=>{
  if(b.dataset.clear){set(b.dataset.clear,'');render();return}
  if(b.dataset.delmsg){if(!confirmBox('¿Borrar este mensaje para siempre?'))return;try{await api('/api/messages/'+encodeURIComponent(b.dataset.delmsg),{method:'DELETE'});msgs=msgs.filter(m=>m.id!==b.dataset.delmsg);render();toast('Mensaje borrado')}catch(err){toast(err.message,1)}return}
  if(b.id==='reload'){loadMsgs();return}
+ if(b.id==='pkadd'){b.disabled=true;try{await pkRegister();toast('Listo: ya puedes entrar con Face ID o huella ✓');await loadPk()}catch(err){toast(pkErr(err),1)}b.disabled=false;return}
+ if(b.dataset.delpk){if(!confirmBox('¿Quitar el acceso biométrico de este dispositivo?'))return;try{await api('/api/passkey/'+encodeURIComponent(b.dataset.delpk),{method:'DELETE'});await loadPk();toast('Dispositivo quitado')}catch(err){toast(err.message,1)}return}
+ if(b.id==='instbtn'&&deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice.catch(()=>{});deferredInstall=null;render();return}
  if(b.id==='copyjson'){try{await navigator.clipboard.writeText(JSON.stringify(DATA,null,2));toast('Contenido copiado')}catch(err){toast('No se pudo copiar',1)}return}
  if(b.id==='reset'){if(!confirmBox('Esto reemplaza todo por el contenido inicial. Se aplica al guardar. ¿Continuar?'))return;DATA=clone(window.TAT_DEFAULTS);markDirty();render();toast('Contenido inicial cargado. Guarda para aplicarlo.')}
 });
@@ -197,9 +242,11 @@ addEventListener('beforeunload',e=>{if(DATA&&JSON.stringify(DATA)!==SAVED){e.pre
 $('#out').addEventListener('click',async()=>{await api('/api/logout',{method:'POST'}).catch(()=>{});location.reload()});
 
 /* ---------- sesión y carga ---------- */
-function showLogin(msg){$('#login').hidden=false;$('#le').textContent=msg||'';$('#lp').focus()}
+function showLogin(msg){$('#login').hidden=false;$('#le').textContent=msg||'';
+ if(window.PublicKeyCredential)api('/api/passkey/available').then(r=>{$('#bio').hidden=$('#bioor').hidden=!r.available;if(!r.available)$('#lp').focus()}).catch(()=>$('#lp').focus());else $('#lp').focus()}
+$('#bio').addEventListener('click',async()=>{$('#le').textContent='';try{await pkLogin();$('#login').hidden=true;if(!DATA)await start();else $('#app').hidden=false}catch(err){$('#le').textContent=pkErr(err)}});
 $('#lf').addEventListener('submit',async e=>{e.preventDefault();$('#le').textContent='';
- try{await api('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:$('#lp').value})});$('#lp').value='';$('#login').hidden=true;if(!DATA)await start();else $('#app').hidden=false}
+ try{await api('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:$('#lp').value})});$('#lp').value='';$('#login').hidden=true;if(!DATA)await start();else $('#app').hidden=false;if(window.PublicKeyCredential&&$('#bio').hidden)setTimeout(()=>toast('Consejo: en Ajustes puedes activar Face ID o huella'),1500)}
  catch(err){$('#le').textContent=err.message}});
 async function loadMsgs(){try{msgs=(await api('/api/messages')).items||[];if(tab==='mensajes')render();else renderTabs()}catch(err){if(err.status!==401)toast(err.message,1)}}
 async function start(){

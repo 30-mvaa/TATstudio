@@ -540,6 +540,29 @@ mark{background:#5df02b40;color:inherit;border-radius:3px;padding:0 2px}
 <div class="soc" id="soc"></div>
 </div></section>
 
+<!-- ============ TIKTOK (perfil insertado; usa el enlace de TikTok del panel) ============ -->
+<style>
+#tiktok{padding:96px 0}
+.tk{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px;align-items:center}
+.tk h2{font-size:clamp(32px,4.4vw,48px);font-weight:800}
+.tk p{color:var(--mut);font-size:17px}
+.tk .who{display:inline-flex;align-items:center;gap:10px;font:600 15px "JetBrains Mono",monospace;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;margin:6px 0 22px}
+.tk .who i{width:10px;height:10px;border-radius:50%;background:#fe2c55;box-shadow:-3px 0 0 #25f4ee}
+.tkbox{min-height:520px;border-radius:22px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;padding:10px;overflow:hidden}
+.tkbox blockquote{margin:0!important;width:100%}
+.tkload{color:var(--mut);font-size:15px;text-align:center}
+@media(max-width:860px){.tk{grid-template-columns:1fr}.tkbox{min-height:460px}}
+</style>
+<section id="tiktok" hidden><div class="wrap tk">
+<div>
+<h2 data-i="tk_h">Míranos en TikTok</h2>
+<div class="who"><i></i><span id="tkh">@</span></div>
+<p data-i="tk_p">Webs programándose en tiempo real, antes y después de nuestros proyectos y consejos para tu negocio.</p>
+<a class="btn wa" id="tkbtn" href="#" target="_blank" rel="noopener" data-i="tk_b">Seguir en TikTok</a>
+</div>
+<div class="tkbox" id="tkbox"><p class="tkload" data-i="tk_l">Cargando videos de TikTok…</p></div>
+</div></section>
+
 <!-- ============ CONTACTO ============ -->
 <style>
 #contacto{background:radial-gradient(700px 400px at 15% 30%,#1d5bff40,transparent 65%),radial-gradient(600px 400px at 90% 80%,#5df02b2a,transparent 65%),var(--bg)}
@@ -891,7 +914,7 @@ const hero={visible:true};
  let qi=0;
  bot.addEventListener('click',()=>{bot.classList.remove('jolt');void bot.offsetWidth;bot.classList.add('jolt','hot');setTimeout(()=>bot.classList.remove('hot'),900);say(quips[qi++%quips.length])});
  /* reaccionar al desplazamiento */
- const msgs={cifras:'Números reales, sin adornos.',boceto:'Desliza: así nace una web.',planes:'¿Cuál va contigo? El del medio es el favorito.',cotizador:'Arma tu proyecto y te digo qué plan va contigo.',servicios:'Esto es lo que sabemos hacer.',proyectos:'Proyectos reales, ya publicados.',proceso:'Cuatro pasos, cero sorpresas.',faq:'¿Dudas? Usa el buscador.',redes:'Síguenos: subimos avances seguido.',contacto:'Escribe aquí: me llega directo a WhatsApp.'};
+ const msgs={cifras:'Números reales, sin adornos.',boceto:'Desliza: así nace una web.',planes:'¿Cuál va contigo? El del medio es el favorito.',cotizador:'Arma tu proyecto y te digo qué plan va contigo.',tiktok:'Ahí estoy yo, programando en video.',servicios:'Esto es lo que sabemos hacer.',proyectos:'Proyectos reales, ya publicados.',proceso:'Cuatro pasos, cero sorpresas.',faq:'¿Dudas? Usa el buscador.',redes:'Síguenos: subimos avances seguido.',contacto:'Escribe aquí: me llega directo a WhatsApp.'};
  let last='';
  const so=new IntersectionObserver(es=>es.forEach(e=>{
   if(!e.isIntersecting)return;const id=e.target.id;
@@ -899,7 +922,7 @@ const hero={visible:true};
   mbot.classList.add('on');
   if(id!==last&&msgs[id]){last=id;say(msgs[id],3200,mbub)}
  }),{threshold:.35});
- ['inicio','cifras','servicios','proyectos','boceto','proceso','planes','cotizador','faq','redes','contacto'].forEach(id=>{const s=document.getElementById(id);if(s)so.observe(s)});
+ ['inicio','cifras','servicios','proyectos','boceto','proceso','planes','cotizador','faq','redes','tiktok','contacto'].forEach(id=>{const s=document.getElementById(id);if(s)so.observe(s)});
  /* inclinación al desplazar dentro del hero */
  if(!RM){let sr=0;addEventListener('scroll',()=>{if(sr)return;sr=requestAnimationFrame(()=>{sr=0;const y=Math.min(scrollY,500);bot.style.translate=`0 ${y*.08}px`})},{passive:true})}
 }
@@ -973,6 +996,7 @@ const I18N={
  qz_1:['¿Qué necesitas?','What do you need?'],qz_2:['¿Cuántas páginas?','How many pages?'],qz_3:['Extras','Extras'],qz_4:['¿Para cuándo?','When do you need it?'],
  qz_r:['Tu proyecto','Your project'],qz_lo:['simple','simple'],qz_hi:['avanzado','advanced'],qz_rec:['Plan recomendado','Recommended plan'],qz_nm:['Tu nombre','Your name'],qz_send:['Enviar mi cotización','Send my quote'],
  fq_h:['Preguntas frecuentes','Frequently asked questions'],fq_p:['Todo lo que suelen preguntarnos antes de empezar un proyecto. ¿No encuentras tu duda? Escríbenos desde el formulario.','What people usually ask before starting a project. Can’t find your question? Write to us through the form.'],
+ tk_h:['Míranos en TikTok','Watch us on TikTok'],tk_p:['Webs programándose en tiempo real, antes y después de nuestros proyectos y consejos para tu negocio.','Websites being coded in real time, before-and-afters of our projects and tips for your business.'],tk_b:['Seguir en TikTok','Follow on TikTok'],tk_l:['Cargando videos de TikTok…','Loading TikTok videos…'],
  rd_h:['Síguenos en redes','Follow us'],rd_p:['Mira nuestros proyectos nuevos, avances en vivo y consejos para tu web.','See our new projects, live progress and tips for your website.'],
  ct_h:['¿Listo para lanzar tu web?','Ready to launch your website?'],ct_p:['Cuéntanos tu idea y te respondemos con una propuesta.','Tell us your idea and we’ll reply with a proposal.'],ct_n:['Respuesta directa por WhatsApp','Direct reply on WhatsApp'],ct_p2:['Llena el formulario y tu mensaje nos llega al instante a WhatsApp, con tus datos y lo que necesitas.','Fill in the form and your message reaches our WhatsApp instantly, with your details and what you need.'],
  au_h:['Auditoría gratis de tu web','Free website audit'],au_p:['¿Ya tienes una web? La revisamos y te decimos qué mejorar en diseño, velocidad y Google.','Already have a website? We review it and tell you what to improve in design, speed and Google.'],au_b:['Quiero mi auditoría','Get my audit'],
@@ -1101,6 +1125,19 @@ if(!RM&&matchMedia('(pointer:fine)').matches){
  let idle;const reset=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(!chat.classList.contains('on')&&mbot.classList.contains('on'))say('¿Te ayudo? Toca mi cabeza y pregúntame lo que quieras.',5000)},25000)};
  ['pointermove','scroll','keydown'].forEach(ev=>addEventListener(ev,reset,{passive:true}));reset();
 }
+/* ---- TikTok: perfil insertado con el enlace guardado en el panel ---- */
+window.TAT_setTikTok=url=>{
+ const m=String(url||'').match(/^https:\/\/(?:www\.)?tiktok\.com\/@([A-Za-z0-9._]{2,24})\/?$/);
+ const sec=document.getElementById('tiktok');
+ if(!m||!/^https?:$/.test(location.protocol)){sec.hidden=true;return}
+ const u=m[1],link='https://www.tiktok.com/@'+u;
+ sec.hidden=false;document.getElementById('tkh').textContent='@'+u;document.getElementById('tkbtn').href=link;
+ const box=document.getElementById('tkbox');if(box.dataset.u===u)return;box.dataset.u=u;
+ const load=()=>{box.innerHTML=`<blockquote class="tiktok-embed" cite="${link}" data-unique-id="${u}" data-embed-type="creator" style="max-width:780px;min-width:288px;"><section><a target="_blank" rel="noopener" href="${link}?refer=creator_embed">@${u}</a></section></blockquote>`;
+  const old=document.getElementById('tkjs');if(old)old.remove();const sc=document.createElement('script');sc.id='tkjs';sc.async=true;sc.src='https://www.tiktok.com/embed.js';document.body.appendChild(sc)};
+ const io=new IntersectionObserver(([e])=>{if(e.isIntersecting){io.disconnect();load()}},{rootMargin:'600px 0px'});io.observe(sec);
+};
+
 /* ---- Contenido editable desde el panel (/admin.html) ---- */
 function saveMsg(m){if(!/^https?:$/.test(location.protocol))return;fetch('/api/messages',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(m),keepalive:true}).catch(()=>{})}
 {
@@ -1122,6 +1159,7 @@ function saveMsg(m){if(!/^https?:$/.test(location.protocol))return;fetch('/api/m
   if(h.p)I18N.hp=B(h.p);
   const wa=String(c.contacto?.whatsapp||'').replace(/\D/g,'');if(wa.length>=8){WA=wa;document.getElementById('fab').href='https://wa.me/'+WA}
   window.TAT_setSocials(c.redes||{},WA);
+  window.TAT_setTikTok(c.redes?.tiktok);
   if(Array.isArray(c.proyectos)&&c.proyectos.length){proj.length=0;c.proyectos.forEach(p=>proj.push({name:p.name||'',url:okLink(p.url||'')&&!p.url.startsWith('#')?p.url:'',img:okImg(p.img||'')?p.img:'logo.webp',tag:B(p.tag),reto:B(p.reto),sol:B(p.sol),res:B(p.res),tech:String(p.tech||'').split(',').map(t=>t.trim()).filter(Boolean)}))}
   if(Array.isArray(c.testimonios)){TESTI.length=0;c.testimonios.filter(t=>t&&t.texto&&t.nombre).forEach(t=>TESTI.push({texto:t.texto,nombre:t.nombre,empresa:t.empresa||'',foto:okImg(t.foto||'')?t.foto:''}))}
   if(Array.isArray(c.faq))window.TAT_setFAQ(c.faq);

@@ -11,6 +11,7 @@
  *   POST /api/messages       guardar mensaje del formulario (público)
  *   GET  /api/messages       listar mensajes               (requiere sesión)
  *   DELETE /api/messages/<id> borrar mensaje               (requiere sesión)
+ *   /api/passkey/*           entrar con Face ID, huella o bloqueo del dispositivo
  *
  * Todo se guarda en un solo espacio KV llamado TAT.
  * Secretos necesarios: ADMIN_PASSWORD y SESSION_SECRET (wrangler secret put).
@@ -74,6 +75,180 @@ function sameOrigin(request) {
 
 const clean = (s, max = 4000) => String(s ?? '').slice(0, max);
 
+
+/* =====================================================================
+ * Llaves de acceso (passkeys): Face ID, huella o bloqueo del dispositivo.
+ * WebAuthn verificado aquí mismo, sin librerías externas.
+ * ===================================================================== */
+const fromB64url = (s) => {
+  s = String(s).replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  const bin = atob(s); const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+};
+const sha256 = async (buf) => new Uint8Array(await crypto.subtle.digest('SHA-256', buf));
+const eqBytes = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+const randomB64 = (n = 32) => { const b = new Uint8Array(n); crypto.getRandomValues(b); return b64url(b); };
+
+/** Lector CBOR mínimo (lo que usa WebAuthn). Devuelve [valor, siguientePosición]. */
+function cbor(buf, pos = 0) {
+  const ib = buf[pos++], major = ib >> 5, info = ib & 31;
+  let len = info;
+  if (info === 24) len = buf[pos++];
+  else if (info === 25) { len = (buf[pos] << 8) | buf[pos + 1]; pos += 2; }
+  else if (info === 26) { len = ((buf[pos] << 24) >>> 0) + (buf[pos + 1] << 16) + (buf[pos + 2] << 8) + buf[pos + 3]; pos += 4; }
+  else if (info > 26 && major !== 7) throw new Error('CBOR no soportado');
+  switch (major) {
+    case 0: return [len, pos];
+    case 1: return [-1 - len, pos];
+    case 2: return [buf.slice(pos, pos + len), pos + len];
+    case 3: return [new TextDecoder().decode(buf.slice(pos, pos + len)), pos + len];
+    case 4: { const a = []; for (let i = 0; i < len; i++) { const [v, p] = cbor(buf, pos); a.push(v); pos = p; } return [a, pos]; }
+    case 5: { const m = new Map(); for (let i = 0; i < len; i++) { const [k, p1] = cbor(buf, pos); const [v, p2] = cbor(buf, p1); m.set(k, v); pos = p2; } return [m, pos]; }
+    case 7: return [info === 20 ? false : info === 21 ? true : null, pos];
+    default: throw new Error('CBOR no soportado');
+  }
+}
+
+function parseAuthData(ad) {
+  const flags = ad[32];
+  const out = { rpIdHash: ad.slice(0, 32), flags, up: !!(flags & 1), uv: !!(flags & 4), signCount: ((ad[33] << 24) >>> 0) + (ad[34] << 16) + (ad[35] << 8) + ad[36] };
+  if (flags & 0x40) {
+    let p = 37 + 16;
+    const idLen = (ad[p] << 8) | ad[p + 1]; p += 2;
+    out.credId = ad.slice(p, p + idLen); p += idLen;
+    out.coseKey = cbor(ad, p)[0];
+  }
+  return out;
+}
+
+function coseToJwk(m) {
+  const kty = m.get(1), alg = m.get(3);
+  if (kty === 2 && alg === -7) return { alg: -7, jwk: { kty: 'EC', crv: 'P-256', x: b64url(m.get(-2)), y: b64url(m.get(-3)), ext: true } };
+  if (kty === 3 && alg === -257) return { alg: -257, jwk: { kty: 'RSA', n: b64url(m.get(-1)), e: b64url(m.get(-2)), alg: 'RS256', ext: true } };
+  throw new Error('Tipo de llave no soportado');
+}
+
+/** Firma ECDSA en formato DER → formato r|s que entiende WebCrypto. */
+function derToRaw(der) {
+  let p = 2; if (der[1] & 0x80) p += der[1] & 0x7f;
+  const int = () => { p++; const l = der[p++]; let v = der.slice(p, p + l); p += l; while (v.length > 32 && v[0] === 0) v = v.slice(1); const o = new Uint8Array(32); o.set(v, 32 - v.length); return o; };
+  const r = int(), s = int(); const raw = new Uint8Array(64); raw.set(r); raw.set(s, 32); return raw;
+}
+
+async function verifySig(cred, data, sig) {
+  if (cred.alg === -7) {
+    const key = await crypto.subtle.importKey('jwk', cred.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    return crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, derToRaw(sig), data);
+  }
+  const key = await crypto.subtle.importKey('jwk', cred.jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  return crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, sig, data);
+}
+
+async function checkClientData(env, url, b64, type, challengeId) {
+  const raw = fromB64url(b64);
+  const cd = JSON.parse(new TextDecoder().decode(raw));
+  const expected = await env.TAT.get(`chal:${challengeId}`);
+  await env.TAT.delete(`chal:${challengeId}`);
+  if (!expected) throw new Error('El intento venció. Vuelve a intentarlo.');
+  if (cd.type !== type) throw new Error('tipo inválido');
+  if (cd.challenge !== expected) throw new Error('desafío inválido');
+  if (cd.origin !== url.origin) throw new Error('origen inválido');
+  return raw;
+}
+
+async function newChallenge(env) {
+  const id = randomB64(12), challenge = randomB64(32);
+  await env.TAT.put(`chal:${id}`, challenge, { expirationTtl: 300 });
+  return { id, challenge };
+}
+
+const getKeys = async (env) => (await env.TAT.get('pk:list', 'json')) || [];
+const putKeys = (env, list) => env.TAT.put('pk:list', JSON.stringify(list));
+
+async function sessionHeaders(env, url) {
+  const token = await makeToken(env);
+  const secure = url.protocol === 'https:' ? '; Secure' : '';
+  return { 'set-cookie': `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${SESSION_HOURS * 3600}${secure}` };
+}
+
+async function handlePasskey(request, env, url) {
+  const { pathname } = url, method = request.method, rpId = url.hostname;
+  const body = method === 'POST' ? await request.json().catch(() => ({})) : {};
+
+  if (pathname === '/api/passkey/available' && method === 'GET') return json({ available: (await getKeys(env)).length > 0 });
+
+  if (pathname === '/api/passkey/register-options' && method === 'POST') {
+    if (!(await isAuthed(request, env))) return json({ error: 'sesión requerida' }, 401);
+    const keys = await getKeys(env), { id, challenge } = await newChallenge(env);
+    return json({ challengeId: id, publicKey: {
+      challenge, rp: { name: 'TAT Studio · Panel', id: rpId },
+      user: { id: b64url(enc.encode('tat-admin')), name: 'admin@tatstudio', displayName: 'Administrador TAT Studio' },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'preferred', userVerification: 'required' },
+      excludeCredentials: keys.map((k) => ({ type: 'public-key', id: k.id })), attestation: 'none', timeout: 60000 } });
+  }
+
+  if (pathname === '/api/passkey/register' && method === 'POST') {
+    if (!(await isAuthed(request, env))) return json({ error: 'sesión requerida' }, 401);
+    try {
+      const c = body.credential || {};
+      await checkClientData(env, url, c.response?.clientDataJSON, 'webauthn.create', body.challengeId);
+      const att = cbor(fromB64url(c.response?.attestationObject))[0];
+      const ad = parseAuthData(att.get('authData'));
+      if (!eqBytes(ad.rpIdHash, await sha256(enc.encode(rpId)))) throw new Error('dominio inválido');
+      if (!ad.up || !ad.uv) throw new Error('El dispositivo no confirmó tu identidad');
+      if (!ad.credId || b64url(ad.credId) !== c.id) throw new Error('credencial inválida');
+      const { alg, jwk } = coseToJwk(ad.coseKey);
+      const keys = await getKeys(env);
+      if (keys.length >= 10) throw new Error('Máximo 10 dispositivos. Borra uno primero.');
+      keys.push({ id: c.id, alg, jwk, counter: ad.signCount, name: clean(body.name || 'Mi dispositivo', 60), created: new Date().toISOString(), lastUsed: null });
+      await putKeys(env, keys);
+      return json({ ok: true });
+    } catch (e) { return json({ error: e.message || 'No se pudo registrar' }, 400); }
+  }
+
+  if (pathname === '/api/passkey/login-options' && method === 'POST') {
+    if (!(await rateLimit(env, request, 'pklogin', 10, 600))) return json({ error: 'Demasiados intentos. Espera 10 minutos.' }, 429);
+    const keys = await getKeys(env);
+    if (!keys.length) return json({ error: 'Aún no hay dispositivos registrados' }, 404);
+    const { id, challenge } = await newChallenge(env);
+    return json({ challengeId: id, publicKey: { challenge, rpId, userVerification: 'required', timeout: 60000, allowCredentials: keys.map((k) => ({ type: 'public-key', id: k.id })) } });
+  }
+
+  if (pathname === '/api/passkey/login' && method === 'POST') {
+    try {
+      const c = body.credential || {};
+      const keys = await getKeys(env), cred = keys.find((k) => k.id === c.id);
+      if (!cred) throw new Error('Este dispositivo no está registrado');
+      const cdRaw = await checkClientData(env, url, c.response?.clientDataJSON, 'webauthn.get', body.challengeId);
+      const adRaw = fromB64url(c.response?.authenticatorData);
+      const ad = parseAuthData(adRaw);
+      if (!eqBytes(ad.rpIdHash, await sha256(enc.encode(rpId)))) throw new Error('dominio inválido');
+      if (!ad.up || !ad.uv) throw new Error('El dispositivo no confirmó tu identidad');
+      const data = new Uint8Array(adRaw.length + 32); data.set(adRaw); data.set(await sha256(cdRaw), adRaw.length);
+      if (!(await verifySig(cred, data, fromB64url(c.response?.signature)))) throw new Error('firma inválida');
+      if (ad.signCount && cred.counter && ad.signCount <= cred.counter) throw new Error('Llave posiblemente clonada; bórrala y regístrala de nuevo');
+      cred.counter = ad.signCount; cred.lastUsed = new Date().toISOString();
+      await putKeys(env, keys);
+      return json({ ok: true }, 200, await sessionHeaders(env, url));
+    } catch (e) { return json({ error: e.message || 'No se pudo verificar' }, 401); }
+  }
+
+  if (pathname === '/api/passkey/list' && method === 'GET') {
+    if (!(await isAuthed(request, env))) return json({ error: 'sesión requerida' }, 401);
+    return json({ items: (await getKeys(env)).map(({ id, name, created, lastUsed }) => ({ id, name, created, lastUsed })) });
+  }
+  if (pathname.startsWith('/api/passkey/') && method === 'DELETE') {
+    if (!(await isAuthed(request, env))) return json({ error: 'sesión requerida' }, 401);
+    const id = decodeURIComponent(pathname.slice('/api/passkey/'.length));
+    await putKeys(env, (await getKeys(env)).filter((k) => k.id !== id));
+    return json({ ok: true });
+  }
+  return json({ error: 'no encontrado' }, 404);
+}
+
 async function handleApi(request, env, url) {
   const { pathname } = url;
   const method = request.method;
@@ -102,15 +277,15 @@ async function handleApi(request, env, url) {
     return json({ ok: true, updatedAt: data.updatedAt });
   }
 
+  if (pathname.startsWith('/api/passkey/')) return handlePasskey(request, env, url);
+
   /* ---- sesión ---- */
   if (pathname === '/api/login' && method === 'POST') {
     if (!(await rateLimit(env, request, 'login', 5, 600))) return json({ error: 'Demasiados intentos. Espera 10 minutos.' }, 429);
     let body = {};
     try { body = await request.json(); } catch {}
     if (!safeEqual(String(body.password || ''), env.ADMIN_PASSWORD)) return json({ error: 'Contraseña incorrecta' }, 401);
-    const token = await makeToken(env);
-    const secure = url.protocol === 'https:' ? '; Secure' : '';
-    return json({ ok: true }, 200, { 'set-cookie': `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${SESSION_HOURS * 3600}${secure}` });
+    return json({ ok: true }, 200, await sessionHeaders(env, url));
   }
   if (pathname === '/api/logout' && method === 'POST') {
     return json({ ok: true }, 200, { 'set-cookie': `${COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0` });

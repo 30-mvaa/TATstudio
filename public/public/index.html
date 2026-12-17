@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TAT Studio — Diseño y desarrollo web</title>
+<meta name="claude:search" content="Sitio web de TAT Studio, estudio de diseño y desarrollo web con el lema De la idea a la web. Al abrir, una intro escribe el código de la página en un editor y la arma hasta revelar el logo de la estrella azul y verde. Su portada simula un laboratorio de desarrollo con código que se escribe solo, ventanas de terminal y TAT-Bot, una mascota robótica que sigue el cursor. Incluye servicios, proyectos, proceso, preguntas frecuentes con buscador y formulario a WhatsApp. Tema oscuro con degradados azul, cian y verde, estilo tecnológico.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#040a1c;--bg2:#08132e;--ink:#e8f1ff;--mut:#9fb3d6;--blue:#1d5bff;--cyan:#19d3ff;--green:#5df02b;--line:#16285a;--grad:linear-gradient(100deg,#1d5bff,#19d3ff 55%,#5df02b)}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f8ff;--bg2:#e6eefc;--ink:#08132e;--mut:#3e5380;--line:#c9d7f2}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Exo 2",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{line-height:1.08;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;border-radius:12px;font-weight:700;text-decoration:none;border:0;cursor:pointer;font-size:16px;font-family:inherit}
+.btn.wa{background:#25d366;color:#04210f}.btn.ghost{border:1.5px solid var(--cyan);color:var(--ink);background:transparent}
+[hidden]{display:none!important}
+.btn{transition:transform .2s}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ INTRO: la página se programa sola ============ -->
+<style>
+#intro{position:fixed;inset:0;z-index:100;background:#020615;display:grid;place-items:center;transition:opacity .8s,visibility .8s}
+#intro.gone{opacity:0;visibility:hidden}
+.ide{width:min(920px,94vw);height:min(560px,78vh);background:#071029;border:1px solid #1a2c63;border-radius:14px;box-shadow:0 30px 80px #000a,0 0 0 1px #0d1b44 inset;display:flex;flex-direction:column;overflow:hidden;transition:transform .7s,opacity .7s}
+.ide.out{transform:scale(.6);opacity:0}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#0a173a;border-bottom:1px solid #1a2c63;font:13px "JetBrains Mono",monospace;color:#7d93c4}
+.bar i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.bar i:nth-child(2){background:#febc2e}.bar i:nth-child(3){background:#28c840}
+.bar span{margin-left:10px}.bar b{margin-left:auto;font-weight:400;color:var(--green)}
+.code{flex:1;overflow:hidden;padding:14px 0;font:13.5px/1.6 "JetBrains Mono",monospace;color:#cfe0ff;white-space:pre;counter-reset:l}
+.code div{padding-left:52px;position:relative;min-height:1.6em}
+.code div::before{counter-increment:l;content:counter(l);position:absolute;left:0;width:38px;text-align:right;color:#3a5190}
+.code .t{color:#4fa3ff}.code .a{color:#5df02b}.code .s{color:#ffd76b}.code .c{color:#5b72a8}.code .k{color:#d58bff}
+.cur{display:inline-block;width:8px;height:1.1em;background:var(--cyan);vertical-align:-2px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.prog{height:4px;background:#0d1b44}.prog i{display:block;height:100%;width:0;background:var(--grad);transition:width .3s}
+#build{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.wire{width:min(820px,90vw);display:grid;gap:12px;opacity:0;transition:opacity .4s}
+.wire.on{opacity:1}
+.wire i{display:block;height:28px;border:1.5px dashed #2b6cff;border-radius:8px;transform:scaleX(0);transform-origin:left;transition:transform .45s}
+.wire i.on{transform:none;background:#1d5bff14}
+.wire .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.wire .row i{height:90px}
+.wire .hb{height:150px}
+#reveal{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:18px;opacity:0;pointer-events:none}
+#reveal.on{opacity:1}
+#reveal img{width:min(760px,86vw);filter:drop-shadow(0 0 40px #19d3ff66);transform:scale(.4) rotate(-8deg);opacity:0;transition:transform 1.1s cubic-bezier(.2,1.4,.4,1),opacity .6s}
+#reveal.on img{transform:none;opacity:1}
+.rlema{font:700 clamp(22px,3.4vw,36px) "Exo 2",sans-serif;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;transform:translateY(12px);transition:opacity .7s .6s,transform .7s .6s}
+#reveal.on .rlema{opacity:1;transform:none}
+#reveal p{margin:0;font:600 15px "JetBrains Mono",monospace;color:#7fe7ff;opacity:0;transition:opacity .6s .8s}
+#reveal.on p{opacity:1}
+.flash{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 120px 80px #19d3ff;opacity:0}
+.flash.go{animation:fl 1s ease-out}
+@keyframes fl{0%{opacity:0;transform:scale(.2)}20%{opacity:1}100%{opacity:0;transform:scale(14)}}
+#skip{position:absolute;right:18px;bottom:18px;background:#0a173a;color:#cfe0ff;border:1px solid #1f3576;border-radius:10px;min-height:44px;padding:0 18px;font:600 14px "Exo 2",sans-serif;cursor:pointer;z-index:2}
+</style>
+<div id="intro" aria-label="Animación de inicio">
+  <div class="ide" id="ide">
+    <div class="bar"><i></i><i></i><i></i><span>tat-studio / index.html</span><b id="stat">● escribiendo…</b></div>
+    <div class="code" id="code"></div>
+    <div class="prog"><i id="pbar"></i></div>
+  </div>
+  <div id="build"><div class="wire" id="wire"><i></i><i class="hb"></i><div class="row"><i></i><i></i><i></i></div><i></i></div></div>
+  <div id="reveal"><div class="flash" id="flash"></div><img src="logo.webp" alt="TAT Studio"><div class="rlema">De la idea a la web</div><p>&gt; build completado · sitio listo</p></div>
+  <button id="skip" type="button">Saltar intro ›</button>
+</div>
+
+<!-- ============ NAV ============ -->
+<style>
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;gap:24px;height:68px}
+nav img{height:42px}
+nav .links{display:flex;gap:22px;margin-left:auto}
+nav .links a{text-decoration:none;color:var(--mut);font-weight:600}
+nav .links a:hover{color:var(--ink)}
+.lgb{min-width:48px;min-height:42px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 14px "Exo 2",sans-serif;cursor:pointer}.lgb:hover{border-color:var(--cyan)}
+nav .btn{min-height:42px;padding:0 16px}
+@media(max-width:820px){nav .links{display:none}.lgb{margin-left:auto}}
+</style>
+<header><nav class="wrap"><a href="#inicio"><img src="logo.webp" alt="TAT Studio"></a>
+<div class="links"><a href="#servicios" data-i="nav_s">Servicios</a><a href="#proyectos" data-i="nav_p">Proyectos</a><a href="#planes" data-i="nav_pl">Planes</a><a href="#faq" data-i="nav_f">FAQ</a><a href="#redes" data-i="nav_r">Redes</a><a href="#contacto" data-i="nav_c">Contacto</a></div>
+<button type="button" class="lgb" id="lang">EN</button><a class="btn wa" href="#cotizador" data-i="nav_q">Cotizar</a></nav></header>
+
+<!-- ============ HERO · laboratorio de desarrollo ============ -->
+<style>
+#inicio{position:relative;overflow:hidden;padding:0;background:radial-gradient(900px 560px at 75% 35%,#1d5bff38,transparent 62%),radial-gradient(520px 380px at 96% 90%,#5df02b24,transparent 60%),var(--bg)}
+#hnet{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.cg{position:fixed;left:0;top:0;width:440px;height:440px;margin:-220px 0 0 -220px;border-radius:50%;background:radial-gradient(#19d3ff1f,transparent 65%);pointer-events:none;z-index:1;mix-blend-mode:screen}
+#inicio::before{content:"";position:absolute;left:-20%;right:-20%;bottom:-10%;height:70%;background-image:linear-gradient(#1d5bff55 1px,transparent 1px),linear-gradient(90deg,#1d5bff55 1px,transparent 1px);background-size:56px 56px;transform:perspective(600px) rotateX(62deg);transform-origin:bottom;mask:linear-gradient(transparent,#000 70%);opacity:.45;animation:floor 6s linear infinite}
+@keyframes floor{to{background-position:0 56px}}
+.hero{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:36px;align-items:center;min-height:calc(100vh - 68px);padding:48px 20px 56px}
+.hlogo{display:block;width:min(400px,82%);margin-bottom:26px;filter:drop-shadow(0 0 28px #19d3ff55)}
+.hlogo{margin-bottom:10px!important}
+.lema{display:inline-block;font-size:clamp(20px,2.2vw,26px);font-weight:700;margin:0 0 22px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px #19d3ff55)}
+.hero h1{font-size:clamp(36px,5.2vw,60px);font-weight:800}
+.hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:18px;color:var(--mut);max-width:32em;margin:20px 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.chips span{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:#0a173a66}
+.chips span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.stage{position:relative;height:580px}
+.win{position:absolute;background:#071029eb;border:1px solid #1f3a86;border-radius:12px;box-shadow:0 24px 60px #000a,0 0 34px #1d5bff26;overflow:hidden;animation:flt 7s ease-in-out infinite}
+@keyframes flt{50%{transform:translateY(-10px)}}
+#ed{left:0;top:30px;width:74%;height:340px}
+#ed .code{height:calc(100% - 41px);font-size:13px}
+#tm{left:3%;bottom:18px;width:58%;animation-delay:-2.5s}
+#tm .tl{padding:12px 14px;font:12.5px/1.65 "JetBrains Mono",monospace;color:#cfe0ff;min-height:128px}
+#tm .ok{color:var(--green)}#tm .dim{color:#5b72a8}
+#bp{right:2%;top:0;width:42%;animation-delay:-4.5s;padding:14px 16px;font:12.5px "JetBrains Mono",monospace;color:#9fb3d6}
+#bp h4{margin:0 0 10px;font:600 13px "JetBrains Mono",monospace;color:#e8f1ff;display:flex;justify-content:space-between}
+#bp h4 b{color:var(--green);font-weight:600}
+.pb{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:7px}
+.pb i{height:6px;border-radius:3px;background:#0d1b44;overflow:hidden;position:relative}
+.pb i::after{content:"";position:absolute;inset:0;background:var(--grad);transform-origin:left;animation:ld 3.2s ease-in-out infinite}
+.pb:nth-child(3) i::after{animation-delay:-1s}.pb:nth-child(4) i::after{animation-delay:-2s}
+@keyframes ld{0%{transform:scaleX(.05)}70%,100%{transform:scaleX(1)}}
+.net{display:block;width:100%;height:64px;margin-top:6px}
+.net path{stroke:#19d3ff;stroke-width:1.5;stroke-dasharray:4 5;fill:none;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-18}}
+.net circle{fill:#071029;stroke:#5df02b;stroke-width:2}
+.net text{fill:#9fb3d6;font:10px "JetBrains Mono",monospace;text-anchor:middle}
+#bot{position:absolute;right:-6px;bottom:0;width:44%;max-width:290px;z-index:3;cursor:pointer;opacity:0;transform:translateY(50px) scale(.9);transition:transform 1s cubic-bezier(.2,1.3,.4,1),opacity .6s}
+#bot.in{opacity:1;transform:none}
+#bot svg{display:block;width:100%;overflow:visible;filter:drop-shadow(0 18px 30px #000c)}
+#bot.jolt svg{animation:jolt .5s}
+@keyframes jolt{25%{transform:translate(-4px,-6px) rotate(-3deg)}60%{transform:translate(3px,0) rotate(2deg)}}
+#bhead,#beyes,#bblink{transform-box:fill-box;transform-origin:center;transition:transform .25s ease-out}
+#bblink.b{transform:scaleY(.1);transition:transform .08s}
+.led{fill:#4fb0ff;filter:url(#glow)}
+#bot.hot .led{fill:#5df02b}
+.core{animation:core 2.2s ease-in-out infinite}
+@keyframes core{50%{opacity:.55}}
+.ant{animation:core 1.4s ease-in-out infinite}
+#bot{width:48%;max-width:340px}
+.bimg{position:relative;transform-origin:50% 80%;transition:transform .3s ease-out}
+.bimg img{display:block;width:100%;filter:drop-shadow(0 20px 34px #000c) drop-shadow(0 0 26px #1d6bff55);user-select:none}
+#beyes,#bblink{position:absolute;inset:0;transition:transform .25s ease-out,opacity .08s}
+#bblink.b{opacity:0}
+.eye{position:absolute;top:25.4%;width:11%;height:5%;margin-left:-5.5%;border-radius:50%;background:radial-gradient(#d8f0ff,#3aa0ff 45%,transparent 72%);mix-blend-mode:screen;animation:eyep 2.4s ease-in-out infinite}
+@keyframes eyep{50%{opacity:.55}}
+#bot.hot .eye,#bot.scan .eye{background:radial-gradient(#eaffd8,#5df02b 45%,transparent 72%)}
+.scanl{position:absolute;left:8%;right:8%;top:0;height:3px;background:linear-gradient(90deg,transparent,#5df02b,transparent);box-shadow:0 0 14px #5df02b;opacity:0}
+#bot.scan .scanl{animation:sc 1.6s ease-in-out}
+@keyframes sc{0%{top:5%;opacity:1}90%{top:92%;opacity:1}100%{opacity:0}}
+.mbot img,.chat header img{width:100%;height:100%;object-fit:cover;border-radius:12px}
+.chat header #chead{width:38px;height:38px;flex:none}
+.bub{position:absolute;right:4%;bottom:calc(100% - 8px);max-width:230px;background:#0b1a44;border:1px solid var(--cyan);color:#e8f1ff;font:600 14px/1.4 "Exo 2",sans-serif;padding:10px 14px;border-radius:14px 14px 4px 14px;box-shadow:0 0 24px #19d3ff40;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;pointer-events:none}
+.bub.on{opacity:1;transform:none}
+
+.chat{position:fixed;left:16px;bottom:92px;z-index:40;width:min(360px,calc(100vw - 32px));max-height:min(540px,calc(100vh - 120px));display:flex;flex-direction:column;background:#070d1ef5;border:1px solid #2b6cff;border-radius:18px;box-shadow:0 30px 70px #000c,0 0 40px #1d6bff33;opacity:0;transform:translateY(16px) scale(.97);transform-origin:bottom left;pointer-events:none;transition:opacity .25s,transform .25s}
+.chat.on{opacity:1;transform:none;pointer-events:auto}
+.chat header{position:static;display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #1a2c63;background:none;backdrop-filter:none}
+.chat header svg{width:36px;height:36px}
+.chat header b{display:block;font-size:15px}.chat header small{color:#4fb0ff;font-size:12px}
+.chat header button{margin-left:auto;width:40px;height:40px;border-radius:10px;border:1px solid #1a2c63;background:none;color:#cfe0ff;font-size:20px;cursor:pointer}
+.cmsg{flex:1;overflow-y:auto;padding:14px;display:grid;gap:10px;align-content:start}
+.cmsg p{margin:0;max-width:88%;padding:9px 12px;border-radius:14px;font-size:14.5px;line-height:1.45}
+.cmsg .b{background:#0f1d46;border:1px solid #1f3a86;border-bottom-left-radius:4px;color:#e8f1ff}
+.cmsg .u{justify-self:end;background:#1d5bff;color:#fff;border-bottom-right-radius:4px}
+.cmsg .tp{color:#7d93c4;font-style:italic}
+.cq{display:flex;gap:8px;overflow-x:auto;padding:0 14px 10px}
+.cq button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #2b6cff;background:#0b1636;color:#cfe0ff;font:600 13px "Exo 2",sans-serif;cursor:pointer}
+.cq button:hover{background:#1d5bff33}
+.cin{display:flex;gap:8px;padding:10px 14px 14px;border-top:1px solid #1a2c63}
+.cin input{flex:1;min-height:44px}
+.cin button{width:46px;border-radius:10px;border:0;background:var(--grad);color:#04102a;font-weight:800;font-size:18px;cursor:pointer}
+#bot.scan .led{fill:#5df02b}
+#bot.scan #beyes{animation:scan .9s ease-in-out 2}
+@keyframes scan{0%,100%{transform:translateX(0)}30%{transform:translateX(-8px)}70%{transform:translateX(8px)}}
+.mbot{position:fixed;left:16px;bottom:16px;z-index:30;display:flex;align-items:flex-end;gap:8px;opacity:0;transform:translateY(30px);transition:opacity .4s,transform .4s;pointer-events:none}
+.mbot.on{opacity:1;transform:none;pointer-events:auto}
+.mbot button{width:64px;height:64px;border-radius:18px;border:1px solid #1f3a86;background:#071029;padding:6px;cursor:pointer;box-shadow:0 10px 30px #0009,0 0 20px #19d3ff33}
+.mbot svg{width:100%;height:100%}
+.mbot .bub{position:static;max-width:220px;margin-bottom:10px}
+@media(max-width:960px){.hero{grid-template-columns:1fr;min-height:0;padding-top:36px}.stage{height:500px}#ed{width:90%}#bp{display:none}#tm{width:66%}#bot{width:40%}}
+@media(max-width:520px){.stage{height:450px}#ed{height:300px;width:100%}#tm{width:78%;bottom:6px}#tm .tl{min-height:110px;font-size:11.5px}#bot{width:46%;right:-10px}.bub{right:0;font-size:13px;max-width:180px}.mbot .bub{max-width:170px}}
+</style>
+<section id="inicio"><div class="wrap hero">
+<div class="rv">
+<img class="hlogo" src="logo.webp" alt="TAT Studio">
+<div class="lema" data-i="lema">De la idea a la web</div>
+<h1 data-i="h1">Tu próxima web, <em>programada en tiempo real</em></h1>
+<p data-i="hp">En nuestro laboratorio diseñamos, programamos y publicamos sitios y sistemas a la medida: rápidos, bilingües y listos para Google.</p>
+<div class="cta"><a class="btn wa" href="#cotizador" data-i="cta1">Cotiza por WhatsApp</a><a class="btn ghost" href="#proyectos" data-i="cta2">Ver proyectos</a></div>
+<div class="chips"><span data-i="ch1">Diseño a medida</span><span data-i="ch2">Sistemas web</span><span data-i="ch3">SEO y Google</span></div>
+</div>
+<div class="stage" id="stage" aria-hidden="true">
+  <div class="win" id="ed"><div class="bar"><i></i><i></i><i></i><span id="edf">app/page.jsx</span><b>● en vivo</b></div><div class="code" id="hcode"></div></div>
+  <div class="win" id="bp"><h4>build · producción <b id="bpst">●</b></h4>
+    <div class="pb"><span>diseño</span><i></i></div><div class="pb"><span>código</span><i></i></div><div class="pb"><span>SEO</span><i></i></div>
+    <svg class="net" viewBox="0 0 220 64"><path d="M30 40 C70 10 90 10 110 32 S170 54 190 24"/><circle cx="30" cy="40" r="6"/><circle cx="110" cy="32" r="6"/><circle cx="190" cy="24" r="6"/><text x="30" y="60">API</text><text x="110" y="54">BD</text><text x="190" y="46">CDN</text></svg>
+  </div>
+  <div class="win" id="tm"><div class="bar"><i></i><i></i><i></i><span>terminal</span></div><div class="tl" id="tl"></div></div>
+  <div id="bot" role="img" aria-label="TAT-Bot, mascota y asistente de TAT Studio">
+    <div class="bub" id="bub"></div>
+    <div class="bimg" id="bhead"><img src="mascota.webp" alt="" id="botsvg" draggable="false"><span id="beyes"><span id="bblink"><i class="eye" style="left:44%"></i><i class="eye" style="left:57%"></i></span></span><i class="scanl"></i></div>
+  </div>
+</div>
+</div></section>
+<div class="chat" id="chat" role="dialog" aria-label="Asistente TAT-Bot"><header><span id="chead"></span><div><b>TAT-Bot</b><small>● asistente en línea</small></div><button type="button" id="cclose" aria-label="Cerrar">×</button></header><div class="cmsg" id="cmsg" aria-live="polite"></div><div class="cq" id="cq"></div><form class="cin" id="cform"><input id="cinp" placeholder="Escribe tu pregunta…" autocomplete="off" aria-label="Tu pregunta"><button type="submit" aria-label="Enviar">›</button></form></div>
+<div class="mbot" id="mbot"><button type="button" id="mbtn" aria-label="Hablar con TAT-Bot"></button><div class="bub" id="mbub"></div></div>
+
+<!-- ============ CIFRAS ============ -->
+<style>
+#cifras{padding:56px 0;background:linear-gradient(90deg,#1d5bff14,#19d3ff10,#5df02b12);border-block:1px solid var(--line)}
+.cf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.cf div{text-align:center}
+.cf b{display:block;font-size:clamp(38px,5vw,60px);font-weight:800;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cf span{color:var(--mut);font-size:15px}
+@media(max-width:700px){.cf{grid-template-columns:1fr 1fr;row-gap:28px}}
+</style>
+<section id="cifras" aria-label="Cifras"><div class="wrap"><div class="cf" id="cf"></div></div></section>
+
+<!-- ============ SERVICIOS ============ -->
+<style>
+section{padding:96px 0}
+.hd{max-width:720px;margin-bottom:44px}
+.hd h2{font-size:clamp(32px,4.4vw,48px);font-weight:800}
+.hd p{color:var(--mut);font-size:17px;margin:14px 0 0}
+#servicios{background:var(--bg2)}
+.svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.svc article{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:26px;transition:transform .25s,border-color .25s}
+.svc article:hover{transform:translateY(-4px);border-color:var(--cyan)}
+.svc svg{width:44px;height:44px;margin-bottom:16px}
+.svc h3{font-size:21px;margin-bottom:8px}
+.svc p{margin:0;color:var(--mut)}
+</style>
+<section id="servicios"><div class="wrap">
+<div class="hd"><h2 data-i="sv_h">Todo lo que tu web necesita, en un solo estudio</h2><p data-i="sv_p">Desde el diseño hasta el dominio, el posicionamiento y el soporte después de publicar.</p></div>
+<div class="svc" id="svc"></div>
+</div></section>
+
+<!-- ============ PROYECTOS ============ -->
+<style>
+.proj{display:grid;gap:28px}
+.pc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:30px}
+.pc:nth-child(even) .dev{order:2}
+.dev{position:relative;perspective:1100px;padding:0 7% 9% 0;--rx:0deg;--ry:0deg}
+.lap,.phone{transition:transform .45s ease-out}
+.lap{transform:rotateX(var(--rx)) rotateY(var(--ry))}
+.scrn{border:10px solid #0b1020;border-bottom-width:14px;border-radius:16px 16px 4px 4px;aspect-ratio:16/10;overflow:hidden;background:#000;box-shadow:0 30px 60px #000a,0 0 0 1px #2a3a6a}
+.scrn img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;animation:kb 14s ease-in-out infinite alternate}
+@keyframes kb{to{transform:scale(1.08) translate(-2%,1%)}}
+.base{height:14px;margin:0 -7%;border-radius:0 0 18px 18px;background:linear-gradient(#aeb7c6,#565f70);box-shadow:0 16px 30px #000a}
+.phone{position:absolute;right:0;bottom:0;width:24%;aspect-ratio:9/19;border:6px solid #0b1020;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 20px 40px #000c,0 0 0 1px #2a3a6a;transform:rotateX(var(--rx)) rotateY(var(--ry)) translateZ(40px)}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:0 0;animation:pan 10s ease-in-out infinite alternate}
+@keyframes pan{to{object-position:100% 0}}
+.case{margin:0 0 20px;display:grid;gap:12px}
+.case div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px}
+.case dt{font-weight:700;color:var(--cyan);font-size:14px;padding-top:2px}
+.case dd{margin:0;color:var(--mut)}
+@media(max-width:480px){.case div{grid-template-columns:1fr;gap:2px}}
+.mock{border-radius:12px;overflow:hidden;border:1px solid #1f3576;box-shadow:0 20px 50px #0006;background:#0b1430}
+.mock .tb{display:flex;gap:6px;align-items:center;padding:9px 12px;background:#0e1c44;font:12px "JetBrains Mono",monospace;color:#8aa0cf}
+.mock .tb i{width:9px;height:9px;border-radius:50%;background:#2d4380}
+.mock .tb span{margin-left:8px;background:#071029;padding:2px 10px;border-radius:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mock img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.scr{aspect-ratio:16/10;padding:18px;display:grid;align-content:start;gap:10px}
+.scr .n{display:flex;justify-content:space-between;align-items:center}
+.scr .lg{font-weight:800;font-size:15px}
+.scr .nl{display:flex;gap:6px}.scr .nl i{width:26px;height:6px;border-radius:3px;background:currentColor;opacity:.35}
+.scr .h{font-weight:800;font-size:clamp(17px,2.2vw,24px);line-height:1.1;max-width:75%;margin-top:14px}
+.scr .bt{width:96px;height:24px;border-radius:6px;margin-top:4px}
+.scr .g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.scr .g i{aspect-ratio:1;border-radius:6px}
+.fbg{background:linear-gradient(160deg,#0a1630,#132a5c);color:#f3e2b3}.fbg .bt{background:#d4a73a}.fbg .g i{background:linear-gradient(135deg,#7a4b23,#c08a4d)}
+.aa{background:linear-gradient(160deg,#2b1a0e,#5a3818);color:#fff3e2}.aa .bt{background:#25d366}.aa .g i{background:linear-gradient(135deg,#b07a45,#e2b57d)}
+.tel{background:#f4f7ff;color:#0b1b44;grid-template-columns:70px 1fr;gap:12px}
+.tel .sb{grid-row:span 3;background:#0b1b44;border-radius:8px}
+.tel .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tel .kp i{height:44px;border-radius:8px;background:#fff;border:1px solid #d6def3;display:block}
+.tel .kp i:first-child{border-bottom:3px solid #1d5bff}.tel .kp i:nth-child(2){border-bottom:3px solid #5df02b}.tel .kp i:nth-child(3){border-bottom:3px solid #ff8a1d}
+.tel .ch{display:flex;align-items:flex-end;gap:6px;height:90px;background:#fff;border:1px solid #d6def3;border-radius:8px;padding:8px}
+.tel .ch i{flex:1;background:linear-gradient(#19d3ff,#1d5bff);border-radius:3px 3px 0 0}
+.tel .rw{display:grid;gap:5px}.tel .rw i{height:9px;border-radius:4px;background:#dfe6f7}
+.pc .tag{display:inline-block;font-size:13px;font-weight:700;color:var(--green);border:1px solid #5df02b55;border-radius:999px;padding:3px 12px;margin-bottom:14px}
+.pc h3{font-size:clamp(26px,3vw,34px);margin-bottom:10px}
+.pc p{color:var(--mut);margin:0 0 16px}
+.pc ul{margin:0 0 22px;padding:0;list-style:none;display:grid;gap:8px}
+.pc li{padding-left:28px;position:relative}
+.pc li::before{content:"";position:absolute;left:0;top:.45em;width:14px;height:14px;border-radius:4px;background:var(--grad)}
+.tech{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}.tech span{font:12.5px "JetBrains Mono",monospace;background:var(--bg);border:1px solid var(--line);padding:4px 10px;border-radius:6px;color:var(--mut)}
+@media(max-width:860px){.pc{grid-template-columns:1fr;padding:20px}.pc:nth-child(even) .dev{order:0}}
+</style>
+<section id="proyectos"><div class="wrap">
+<div class="hd"><h2 data-i="pr_h">Proyectos realizados</h2><p data-i="pr_p">Casos reales: el reto de cada cliente, lo que construimos y el resultado.</p></div>
+<div class="proj" id="proj"></div>
+</div></section>
+
+<!-- ============ BOCETO → WEB (antes y después) ============ -->
+<style>
+#boceto{background:var(--bg2)}
+.cmp{position:relative;border-radius:18px;overflow:hidden;border:1px solid #1f3a86;box-shadow:0 30px 70px #0008,0 0 40px #1d5bff22;aspect-ratio:1280/634;user-select:none;touch-action:pan-y}
+.cmp>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wf{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--p,50%)) 0 0)}
+.wf svg{width:100%;height:100%;display:block}
+.hand{position:absolute;top:0;bottom:0;left:var(--p,50%);width:3px;margin-left:-1.5px;background:var(--grad);box-shadow:0 0 18px #19d3ff;pointer-events:none}
+.hand::after{content:"⟷";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#071029;border:2px solid var(--cyan);color:var(--cyan);font-size:20px}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.cmp .lb{position:absolute;top:14px;padding:5px 12px;border-radius:999px;font-weight:700;font-size:13px;background:#071029d9;border:1px solid var(--line);pointer-events:none}
+.cmp .lb.l{left:14px;color:var(--cyan)}.cmp .lb.r{right:14px;color:var(--green)}
+.cmp input:focus-visible~.hand::after{outline:3px solid var(--green);outline-offset:3px}
+</style>
+<section id="boceto"><div class="wrap">
+<div class="hd"><h2 data-i="bo_h">De la idea a la web, en un solo gesto</h2><p data-i="bo_p">Desliza para ver cómo un boceto se convierte en un sitio publicado. Este es el proyecto de FBG Wood Flooring.</p></div>
+<div class="cmp" id="cmp" style="--p:50%">
+<img src="fbg.webp" alt="Sitio final de FBG Wood Flooring" loading="lazy">
+<div class="wf" aria-hidden="true"><svg viewBox="0 0 1280 634" preserveAspectRatio="none">
+<defs><pattern id="bp" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#1d5bff" stroke-opacity=".25"/></pattern></defs>
+<rect width="1280" height="634" fill="#06122e"/><rect width="1280" height="634" fill="url(#bp)"/>
+<g fill="none" stroke="#7fd3ff" stroke-width="2" stroke-dasharray="6 5">
+<rect x="0" y="0" width="1280" height="40"/><rect x="0" y="40" width="1280" height="70"/>
+<circle cx="150" cy="75" r="28"/>
+<path d="M360 75h44M436 75h44M508 75h44M580 75h44M646 75h44M712 75h44M770 75h44"/>
+<rect x="990" y="58" width="42" height="34" rx="17"/><rect x="1042" y="56" width="116" height="38" rx="19"/>
+<rect x="560" y="110" width="720" height="524"/><path d="M560 110 1280 634M1280 110 560 634" stroke-opacity=".35"/>
+<rect x="985" y="510" width="220" height="124" rx="14"/>
+</g>
+<g fill="#7fd3ff" fill-opacity=".22" stroke="#7fd3ff" stroke-width="1.5">
+<rect x="123" y="205" width="300" height="10" rx="5"/>
+<rect x="123" y="245" width="510" height="54" rx="6"/><rect x="123" y="312" width="450" height="54" rx="6"/>
+<rect x="123" y="395" width="440" height="10" rx="5"/><rect x="123" y="420" width="400" height="10" rx="5"/><rect x="123" y="445" width="250" height="10" rx="5"/>
+<rect x="123" y="498" width="205" height="48" rx="24"/><rect x="342" y="498" width="136" height="48" rx="24" fill-opacity="0"/>
+</g>
+<g font-family="JetBrains Mono,monospace" font-size="15" fill="#5df02b">
+<text x="190" y="80">logo</text><text x="830" y="80">nav</text><text x="645" y="282">H1 · título</text><text x="575" y="420">texto</text><text x="490" y="528">CTA</text><text x="860" y="380">foto principal</text><text x="1010" y="575">tarjeta servicio</text>
+</g></svg></div>
+<span class="lb l" data-i="bo_l">Boceto</span><span class="lb r" data-i="bo_r">Web final</span>
+<div class="hand"></div>
+<input type="range" id="cmpr" min="0" max="100" value="50" aria-label="Comparar boceto y web final">
+</div>
+</div></section>
+
+<!-- ============ TESTIMONIOS (se muestra solo con testimonios reales) ============ -->
+<style>
+#testimonios{background:var(--bg)}
+.tst{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.tst figure{margin:0;padding:26px;border-radius:18px;background:var(--bg2);border:1px solid var(--line);display:grid;gap:16px}
+.tst blockquote{margin:0;font-size:18px;line-height:1.5}
+.tst figcaption{display:flex;gap:12px;align-items:center;color:var(--mut)}
+.tst figcaption b{color:var(--ink);display:block}
+.tst img{width:48px;height:48px;border-radius:50%;object-fit:cover}
+</style>
+<section id="testimonios" hidden><div class="wrap">
+<div class="hd"><h2 data-i="ts_h">Lo que dicen nuestros clientes</h2></div>
+<div class="tst" id="tst"></div>
+</div></section>
+
+<!-- ============ PROCESO ============ -->
+<style>
+#proceso{background:var(--bg2)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;position:relative}
+.steps::before{content:"";position:absolute;top:27px;left:6%;right:6%;height:3px;background:var(--grad);opacity:.6}
+.st{position:relative;text-align:left}
+.st b{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:var(--bg);border:2px solid var(--cyan);font-size:22px;font-weight:800;margin-bottom:16px}
+.st h3{font-size:20px;margin-bottom:6px}.st p{margin:0;color:var(--mut)}
+@media(max-width:820px){.steps{grid-template-columns:1fr 1fr}.steps::before{display:none}}
+@media(max-width:480px){.steps{grid-template-columns:1fr}}
+</style>
+<section id="proceso"><div class="wrap">
+<div class="hd"><h2 data-i="pc_h">Así trabajamos tu proyecto</h2><p data-i="pc_p">Un proceso claro, con avances que puedes ver en cada etapa.</p></div>
+<div class="steps" id="steps"></div>
+</div></section>
+
+<!-- ============ PLANES ============ -->
+<style>
+#planes{background:radial-gradient(800px 420px at 50% 0%,#1d5bff26,transparent 65%),var(--bg)}
+.pl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
+.pl article{position:relative;display:flex;flex-direction:column;gap:16px;padding:30px 26px;border-radius:20px;background:var(--bg2);border:1px solid var(--line);transition:transform .3s,border-color .3s,box-shadow .3s}
+.pl article:hover{transform:translateY(-6px);border-color:#2b6cff}
+.pl article.top{border:1.5px solid var(--cyan);box-shadow:0 0 50px #19d3ff26;background:linear-gradient(180deg,#0d2160,var(--bg2) 60%)}
+.pl .bd{position:absolute;top:-13px;left:26px;background:var(--grad);color:#04102a;font-weight:800;font-size:13px;padding:4px 12px;border-radius:999px}
+.pl h3{font-size:26px}
+.pl .for{color:var(--mut);margin:0;min-height:3em}
+.pl ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;flex:1}
+.pl li{display:flex;gap:10px;align-items:flex-start}
+.pl li::before{content:"";flex:none;width:18px;height:18px;margin-top:3px;border-radius:6px;background:var(--grad);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E") center/contain no-repeat}
+.pl .btn{justify-content:center}
+@media(max-width:900px){.pl{grid-template-columns:1fr}.pl .for{min-height:0}}
+</style>
+<section id="planes"><div class="wrap">
+<div class="hd"><h2 data-i="pl_h">Elige el punto de partida</h2><p data-i="pl_p">Tres formas de empezar. Cada proyecto se ajusta a tu negocio y recibes el precio exacto por WhatsApp.</p></div>
+<div class="pl" id="pl"></div>
+</div></section>
+
+<!-- ============ COTIZADOR ============ -->
+<style>
+#cotizador{background:var(--bg2)}
+.qz{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+.qf{display:grid;gap:26px}
+.qf fieldset{border:0;margin:0;padding:0;display:grid;gap:12px}
+.qf legend{font-weight:700;font-size:18px;margin-bottom:12px;display:flex;gap:10px;align-items:center}
+.qf legend i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#1d5bff26;border:1px solid #1d5bff77;font-size:14px;color:var(--cyan)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts label{position:relative;display:flex;gap:12px;align-items:center;min-height:56px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;transition:border-color .2s,box-shadow .2s}
+.opts label small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.opts input{position:absolute;opacity:0;pointer-events:none}
+.opts .bx{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid #2b6cff;display:grid;place-items:center}
+.opts input[type=radio]+.bx{border-radius:50%}
+.opts input:checked+.bx{background:var(--grad);border-color:transparent}
+.opts input:checked+.bx::after{content:"";width:8px;height:8px;border-radius:50%;background:#04102a}
+.opts label:has(input:checked){border-color:var(--cyan);box-shadow:0 0 20px #19d3ff22}
+.opts label:has(input:focus-visible){outline:2px solid var(--cyan)}
+.rng{display:flex;gap:16px;align-items:center}
+.rng input{flex:1;accent-color:#19d3ff;min-height:auto;padding:0;border:0;background:none}
+.rng output{min-width:64px;text-align:center;font:700 22px "Exo 2";color:var(--cyan)}
+.qr{position:sticky;top:92px;padding:26px;border-radius:20px;background:#071029;border:1px solid #1f3a86;box-shadow:0 0 50px #1d5bff22;display:grid;gap:16px}
+.qr h3{font-size:22px}
+.meter{height:12px;border-radius:6px;background:#0d1b44;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--grad);transition:width .5s cubic-bezier(.2,1,.3,1)}
+.qr .lv{display:flex;justify-content:space-between;font:12.5px "JetBrains Mono",monospace;color:#7d93c4}
+.qr .rec{font-size:15px;color:var(--mut)}.qr .rec b{display:block;font-size:30px;color:var(--ink);line-height:1.1}
+.qr .price{font-weight:700;color:var(--green)}
+.qr ul{margin:0;padding:0 0 0 18px;color:var(--mut);display:grid;gap:4px;font-size:15px}
+.qr .btn{justify-content:center}
+@media(max-width:900px){.qz{grid-template-columns:1fr}.qr{position:static}}
+@media(max-width:480px){.opts{grid-template-columns:1fr}}
+</style>
+<section id="cotizador"><div class="wrap">
+<div class="hd"><h2 data-i="qz_h">Cotiza tu web en un minuto</h2><p data-i="qz_p">Arma tu proyecto, mira qué plan te conviene y envíanos el resumen por WhatsApp.</p></div>
+<div class="qz">
+<form class="qf" id="qf">
+ <fieldset><legend><i>1</i><span data-i="qz_1">¿Qué necesitas?</span></legend><div class="opts" id="qtype"></div></fieldset>
+ <fieldset><legend><i>2</i><span data-i="qz_2">¿Cuántas páginas?</span></legend><div class="rng"><input type="range" id="qpg" min="1" max="20" value="5" aria-label="Número de páginas"><output id="qpgo">5</output></div></fieldset>
+ <fieldset><legend><i>3</i><span data-i="qz_3">Extras</span></legend><div class="opts" id="qext"></div></fieldset>
+ <fieldset><legend><i>4</i><span data-i="qz_4">¿Para cuándo?</span></legend><div class="opts" id="qtime"></div></fieldset>
+</form>
+<aside class="qr" aria-live="polite">
+ <h3 data-i="qz_r">Tu proyecto</h3>
+ <div><div class="meter"><i id="qm"></i></div><div class="lv"><span data-i="qz_lo">simple</span><span data-i="qz_hi">avanzado</span></div></div>
+ <div class="rec"><span data-i="qz_rec">Plan recomendado</span><b id="qplan">—</b></div>
+ <div class="price" id="qprice"></div>
+ <ul id="qsum"></ul>
+ <label><span data-i="qz_nm">Tu nombre</span><input id="qname" autocomplete="name"></label>
+ <button class="btn wa" type="button" id="qsend" data-i="qz_send">Enviar mi cotización</button>
+</aside>
+</div>
+</div></section>
+
+<!-- ============ FAQ ============ -->
+<style>
+#faq{position:relative;background:radial-gradient(700px 380px at 85% 10%,#1d5bff26,transparent 65%),var(--bg)}
+.fq{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:32px;align-items:start}
+.fside{position:sticky;top:92px;display:grid;gap:14px}
+.fsr{position:relative}
+.fsr svg{position:absolute;left:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);stroke:var(--cyan);fill:none;stroke-width:2}
+.fsr input{width:100%;padding-left:42px;background:var(--bg2)}
+.cats{display:grid;gap:8px}
+.cats button{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--mut);font:600 15px "Exo 2",sans-serif;cursor:pointer;text-align:left;transition:border-color .2s,color .2s,box-shadow .2s}
+.cats button svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:2}
+.cats button span{margin-left:auto;font:12px "JetBrains Mono",monospace;opacity:.7}
+.cats button:hover{color:var(--ink);border-color:#2b6cff}
+.cats button[aria-pressed=true]{color:var(--ink);border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset,0 0 22px #19d3ff26}
+.cats button[aria-pressed=true] svg{stroke:var(--cyan)}
+.qs{display:grid;gap:12px}
+.qi{border:1px solid var(--line);border-radius:14px;background:var(--bg2);transition:border-color .25s,box-shadow .25s}
+.qi:hover{border-color:#2b6cff}
+.qi.op{border-color:var(--cyan);box-shadow:0 0 26px #19d3ff1f}
+.qi h3{margin:0;font-size:17px}
+.qi button{display:flex;width:100%;align-items:center;gap:14px;min-height:60px;padding:14px 18px;background:none;border:0;color:var(--ink);font:600 17px/1.35 "Exo 2",sans-serif;text-align:left;cursor:pointer}
+.qi button:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px;border-radius:14px}
+.qi .ic{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:10px;background:#1d5bff1f;border:1px solid #1d5bff55}
+.qi .ic svg{width:20px;height:20px;stroke:var(--cyan);fill:none;stroke-width:2}
+.qi .pm{margin-left:auto;width:26px;height:26px;flex:none;position:relative}
+.qi .pm::before,.qi .pm::after{content:"";position:absolute;left:5px;right:5px;top:12px;height:2px;background:var(--cyan);border-radius:2px;transition:transform .3s}
+.qi .pm::after{transform:rotate(90deg)}
+.qi.op .pm::after{transform:rotate(0)}
+.qa{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.qi.op .qa{grid-template-rows:1fr}
+.qa>div{overflow:hidden}
+.qa p{margin:0;padding:0 18px 18px 70px;color:var(--mut)}
+mark{background:#5df02b40;color:inherit;border-radius:3px;padding:0 2px}
+.fempty{border:1px dashed var(--line);border-radius:14px;padding:26px;text-align:center;color:var(--mut)}
+.fempty a{color:var(--cyan)}
+@media(max-width:860px){.fq{grid-template-columns:1fr}.fside{position:static}.cats{display:flex;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}.cats button{flex:none;scroll-snap-align:start}.qa p{padding-left:18px}}
+</style>
+<section id="faq"><div class="wrap">
+<div class="hd rv"><h2 data-i="fq_h">Preguntas frecuentes</h2><p data-i="fq_p">Todo lo que suelen preguntarnos antes de empezar un proyecto. ¿No encuentras tu duda? Escríbenos desde el formulario.</p></div>
+<div class="fq">
+<div class="fside rv">
+<label class="fsr"><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Buscar pregunta</span><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="fsq" type="search" data-ph="ph_f" placeholder="Buscar una pregunta…" autocomplete="off"></label>
+<div class="cats" id="cats" role="group" aria-label="Categorías"></div>
+</div>
+<div class="qs" id="qs" aria-live="polite"></div>
+</div>
+</div></section>
+
+<!-- ============ SECCIONES NUEVAS (se crean desde el panel) ============ -->
+<style>
+.xs{padding:96px 0}
+.xs .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+.xs.img-izq .xm{order:-1}
+.xs.centro .wrap,.xs.sin-img .wrap{grid-template-columns:minmax(0,760px);justify-content:center;text-align:center}
+.xs h2{font-size:clamp(32px,4.4vw,48px);font-weight:800}
+.xs p{color:var(--mut);font-size:18px;white-space:pre-line}
+.xs .xm img{width:100%;border-radius:20px;border:1px solid var(--line);box-shadow:0 30px 60px #0008;display:block}
+.xs.centro .xm{max-width:760px}
+@media(max-width:860px){.xs .wrap{grid-template-columns:1fr}.xs.img-izq .xm{order:0}}
+</style>
+<div id="extra"></div>
+
+<!-- ============ REDES SOCIALES ============ -->
+<style>
+#redes{background:var(--bg2);position:relative;overflow:hidden}
+#redes::after{content:"";position:absolute;width:520px;height:520px;right:-160px;top:-200px;border-radius:50%;background:radial-gradient(#5df02b22,transparent 65%);pointer-events:none}
+.soc{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.sc{--c:#19d3ff;position:relative;display:grid;grid-template-columns:auto 1fr;align-items:start;gap:18px 12px;padding:22px;border-radius:20px;background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);text-decoration:none;overflow:hidden;transition:transform .3s cubic-bezier(.2,1,.3,1),border-color .3s,box-shadow .3s}
+.sc::before{content:"";position:absolute;inset:0;background:radial-gradient(220px 160px at 15% 10%,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%);opacity:0;transition:opacity .3s}
+.sc:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--c) 60%,transparent);box-shadow:0 18px 40px color-mix(in srgb,var(--c) 22%,transparent)}
+.sc:hover::before{opacity:1}
+.sico{position:relative;flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:18px;background:var(--g);box-shadow:0 10px 24px color-mix(in srgb,var(--c) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+.sc:hover .sico{transform:rotate(-8deg) scale(1.08)}
+.sico svg{width:28px;height:28px}
+.sico .gs1{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sico .gf1{fill:#fff}
+.sico.tt svg{filter:drop-shadow(-1.6px -1.2px 0 #25f4ee) drop-shadow(1.6px 1.2px 0 #fe2c55)}
+.stx{position:relative;display:grid;gap:4px;grid-column:1/-1}
+.stx b{font-size:19px}.stx span{color:var(--mut);font-size:14.5px;line-height:1.35}
+.sgo{position:relative;justify-self:end;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);color:var(--ink);transition:transform .3s,background .3s,border-color .3s}
+.sgo svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sc:hover .sgo{transform:translateX(3px) rotate(-45deg);background:var(--c);border-color:var(--c);color:#04102a}
+.sc[aria-disabled=true]{pointer-events:none}
+.sc[aria-disabled=true] .sico{filter:saturate(.75)}
+@media(max-width:600px){.soc{grid-template-columns:1fr 1fr;gap:12px}.sc{padding:16px;gap:14px 8px}.sico{width:48px;height:48px;border-radius:15px}.stx b{font-size:17px}.stx span{font-size:13.5px}.soon{font-size:10px;padding:2px 6px}}
+.soon{justify-self:end;align-self:start;font:600 11.5px "JetBrains Mono",monospace;color:var(--mut);border:1px dashed var(--line);border-radius:999px;padding:3px 8px;white-space:nowrap}
+.fsoc{display:flex;gap:10px}
+.fsoc a{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--g);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);transition:transform .25s}
+.fsoc a:hover{transform:translateY(-3px) scale(1.06)}
+.fsoc svg{width:20px;height:20px}.fsoc .gs1{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fsoc .gf1{fill:#fff}
+</style>
+<section id="redes"><div class="wrap">
+<div class="hd"><h2 data-i="rd_h">Síguenos en redes</h2><p data-i="rd_p">Mira nuestros proyectos nuevos, avances en vivo y consejos para tu web.</p></div>
+<div class="soc" id="soc"></div>
+</div></section>
+
+<!-- ============ TIKTOK (perfil insertado; usa el enlace de TikTok del panel) ============ -->
+<style>
+#tiktok{padding:96px 0}
+.tk{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px;align-items:center}
+.tk h2{font-size:clamp(32px,4.4vw,48px);font-weight:800}
+.tk p{color:var(--mut);font-size:17px}
+.tk .who{display:inline-flex;align-items:center;gap:10px;font:600 15px "JetBrains Mono",monospace;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;margin:6px 0 22px}
+.tk .who i{width:10px;height:10px;border-radius:50%;background:#fe2c55;box-shadow:-3px 0 0 #25f4ee}
+.tkbox{min-height:520px;border-radius:22px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;padding:10px;overflow:hidden}
+.tkbox blockquote{margin:0!important;width:100%}
+.tkload{color:var(--mut);font-size:15px;text-align:center}
+@media(max-width:860px){.tk{grid-template-columns:1fr}.tkbox{min-height:460px}}
+</style>
+<section id="tiktok" hidden><div class="wrap tk">
+<div>
+<h2 data-i="tk_h">Míranos en TikTok</h2>
+<div class="who"><i></i><span id="tkh">@</span></div>
+<p data-i="tk_p">Webs programándose en tiempo real, antes y después de nuestros proyectos y consejos para tu negocio.</p>
+<a class="btn wa" id="tkbtn" href="#" target="_blank" rel="noopener" data-i="tk_b">Seguir en TikTok</a>
+</div>
+<div class="tkbox" id="tkbox"><p class="tkload" data-i="tk_l">Cargando videos de TikTok…</p></div>
+</div></section>
+
+<!-- ============ CONTACTO ============ -->
+<style>
+#contacto{background:radial-gradient(700px 400px at 15% 30%,#1d5bff40,transparent 65%),radial-gradient(600px 400px at 90% 80%,#5df02b2a,transparent 65%),var(--bg)}
+.ct{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+.ct h2{font-size:clamp(34px,4.6vw,52px);font-weight:800}
+.ct .num{font-size:clamp(22px,2.6vw,30px);font-weight:800;margin:18px 0 6px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ct p{color:var(--mut)}
+form{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:26px;display:grid;gap:14px}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+input,select,textarea{font:16px "Exo 2",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:46px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--cyan);border-color:transparent}
+textarea{min-height:100px;resize:vertical}
+form .btn{justify-content:center}
+.note{font-size:13px;color:var(--mut);margin:0}
+.aud{margin-top:24px;padding:22px;border-radius:16px;border:1px dashed var(--cyan);background:#19d3ff0d;display:grid;gap:10px;justify-items:start}
+.aud b{font-size:21px}.aud p{margin:0}
+@media(max-width:860px){.ct{grid-template-columns:1fr}}
+</style>
+<section id="contacto"><div class="wrap ct">
+<div>
+<h2 data-i="ct_h">¿Listo para lanzar tu web?</h2>
+<p style="font-size:18px" data-i="ct_p">Cuéntanos tu idea y te respondemos con una propuesta.</p>
+<div class="num" data-i="ct_n">Respuesta directa por WhatsApp</div>
+<p data-i="ct_p2">Llena el formulario y tu mensaje nos llega al instante a WhatsApp, con tus datos y lo que necesitas.</p>
+<div class="aud"><b data-i="au_h">Auditoría gratis de tu web</b><p data-i="au_p">¿Ya tienes una web? La revisamos y te decimos qué mejorar en diseño, velocidad y Google.</p><button type="button" class="btn ghost" id="aud" data-i="au_b">Quiero mi auditoría</button></div>
+</div>
+<form id="f">
+<label><span data-i="f_n">Nombre</span><input id="fn" required autocomplete="name"></label>
+<label><span data-i="f_c">Teléfono o correo</span><input id="fc" required autocomplete="tel"></label>
+<label><span data-i="f_t">Tipo de proyecto</span><select id="ft"><option value="web" data-i="o1">Página web para mi negocio</option><option value="tienda" data-i="o2">Tienda en línea</option><option value="sistema" data-i="o3">Sistema a medida</option><option value="rediseno" data-i="o4">Rediseño de mi web</option><option value="seo" data-i="o5">Posicionamiento en Google</option><option value="audit" data-i="o6">Auditoría gratis de mi web</option></select></label>
+<label id="fwl" hidden><span data-i="f_w">Tu web actual</span><input id="fw" type="url" inputmode="url" data-ph="ph_w" placeholder="https://tuweb.com"></label>
+<label><span data-i="f_m">Mensaje</span><textarea id="fm" data-ph="ph_m" placeholder="Cuéntanos qué necesitas"></textarea></label>
+<button class="btn wa" type="submit" data-i="f_s">Enviar por WhatsApp</button>
+<p class="note" data-i="f_note">Al enviar, se abre WhatsApp con tu mensaje listo para llegarnos.</p>
+</form>
+</div></section>
+
+<!-- ============ FOOTER ============ -->
+<style>
+footer{border-top:1px solid var(--line);padding:36px 0;background:var(--bg)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+footer img{height:46px}footer p{margin:0;color:var(--mut);font-size:14px}
+.fab{position:fixed;right:18px;bottom:18px;z-index:30;width:60px;height:60px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 10px 30px #0008;animation:pu 2.4s infinite}
+.fab svg{width:32px;height:32px}
+@keyframes pu{0%{box-shadow:0 0 0 0 #25d36699}70%{box-shadow:0 0 0 18px #25d36600}}
+</style>
+<footer><div class="wrap"><img src="logo.webp" alt="TAT Studio"><div class="fsoc" id="fsoc"></div><p>© <span id="yr"></span> TAT Studio · <span data-i="ft_l">De la idea a la web</span></p></div></footer>
+<a class="fab js-wa" id="fab" href="https://wa.me/593998662662" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 32 32" fill="#fff"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9s1.2 3.3 1.4 3.6c.2.2 2.4 3.7 5.9 5.2 2.2.9 3 1 4.1.8.7-.1 1.9-.8 2.2-1.6.3-.8.3-1.4.2-1.6-.1-.1-.3-.2-.6-.3z"/></svg></a>
+
+<!-- ============ FONDO GLOBAL Y TARJETAS DE VIDRIO ============ -->
+<style>
+:root,:root[data-theme=light]{color-scheme:dark;--bg:#030817;--bg2:rgba(14,28,66,.52);--card:rgba(9,18,44,.62);--ink:#eaf2ff;--mut:#a3b5d8;--line:rgba(130,170,255,.16)}
+body{background:#030817}
+.bgfx{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:radial-gradient(1200px 700px at 50% -10%,#0d1f55 0%,transparent 60%),linear-gradient(180deg,#030817,#040b20 50%,#030817)}
+.bgfx i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;will-change:transform}
+.bgfx .a1{width:55vw;height:55vw;left:-15vw;top:-10vw;background:#1d4dff;opacity:.32;animation:au1 38s ease-in-out infinite alternate}
+.bgfx .a2{width:45vw;height:45vw;right:-12vw;top:25vh;background:#0fb7e6;opacity:.22;animation:au2 44s ease-in-out infinite alternate}
+.bgfx .a3{width:40vw;height:40vw;left:30vw;bottom:-18vw;background:#3fd61f;opacity:.14;animation:au3 50s ease-in-out infinite alternate}
+@keyframes au1{to{transform:translate(18vw,22vh) scale(1.15)}}
+@keyframes au2{to{transform:translate(-20vw,-12vh) scale(.9)}}
+@keyframes au3{to{transform:translate(-14vw,-20vh) scale(1.2)}}
+.bgfx .dots{position:absolute;inset:0;background-image:radial-gradient(rgba(140,180,255,.22) 1px,transparent 1.2px);background-size:30px 30px;mask:radial-gradient(ellipse 80% 70% at 50% 40%,#000 30%,transparent 80%);-webkit-mask:radial-gradient(ellipse 80% 70% at 50% 40%,#000 30%,transparent 80%)}
+.bgfx .noise{position:absolute;inset:0;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.bgfx .vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55))}
+#inicio,#cifras,#servicios,#proyectos,#boceto,#testimonios,#proceso,#planes,#cotizador,#faq,#redes,#contacto,footer{background:transparent!important}
+#redes::after{display:none}
+#inicio::before{opacity:.22}
+#cifras{border-block:1px solid var(--line);background:linear-gradient(90deg,transparent,rgba(29,91,255,.08),transparent)!important}
+section+section{border-top:1px solid transparent;border-image:linear-gradient(90deg,transparent,rgba(120,170,255,.18),transparent) 1}
+#cifras,#cifras+section{border-image:none;border-top:0}
+.svc article,.pc,.pl article,.qi,.cats button,form,.qr,.tst figure,.opts label,.aud,.fsr input{background:var(--card)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.pl article.top{background:linear-gradient(180deg,rgba(29,91,255,.28),var(--card) 60%)!important}
+.svc article,.pc,.pl article,.qi,form,.qr{box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 20px 50px rgba(0,0,0,.35)}
+input,select,textarea{background:rgba(3,8,23,.65)}
+.st b,.tech span{background:rgba(3,8,23,.7)}
+footer{border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){.bgfx i{animation:none}}
+</style>
+<div class="bgfx" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i><span class="dots"></span><span class="noise"></span><span class="vig"></span></div>
+
+<script>
+{
+let WA='593998662662';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('yr').textContent=new Date().getFullYear();
+
+/* ---- Servicios ---- */
+const ic={
+web:'<rect x="4" y="8" width="40" height="30" rx="4" stroke="url(#g)" stroke-width="3" fill="none"/><path d="M4 16h40M14 44h20M24 38v6" stroke="url(#g)" stroke-width="3"/>',
+code:'<path d="M16 14 6 24l10 10M32 14l10 10-10 10M28 8l-8 32" stroke="url(#g)" stroke-width="3" fill="none" stroke-linecap="round"/>',
+seo:'<circle cx="20" cy="20" r="12" stroke="url(#g)" stroke-width="3" fill="none"/><path d="m29 29 13 13M14 22l4-5 4 3 5-6" stroke="url(#g)" stroke-width="3" fill="none" stroke-linecap="round"/>',
+chat:'<path d="M8 10h32v22H22l-10 8v-8H8z" stroke="url(#g)" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M16 20h16M16 26h10" stroke="url(#g)" stroke-width="3"/>',
+lock:'<rect x="10" y="20" width="28" height="22" rx="4" stroke="url(#g)" stroke-width="3" fill="none"/><path d="M16 20v-6a8 8 0 0 1 16 0v6M24 28v6" stroke="url(#g)" stroke-width="3" fill="none"/>',
+host:'<rect x="8" y="8" width="32" height="12" rx="3" stroke="url(#g)" stroke-width="3" fill="none"/><rect x="8" y="28" width="32" height="12" rx="3" stroke="url(#g)" stroke-width="3" fill="none"/><circle cx="15" cy="14" r="2" fill="#5df02b"/><circle cx="15" cy="34" r="2" fill="#5df02b"/>'};
+const defs='<defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#1d5bff"/><stop offset=".55" stop-color="#19d3ff"/><stop offset="1" stop-color="#5df02b"/></linearGradient></defs>';
+/* ---- Utilidades ---- */
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const hl=l=>l.replace(/<(\/?)([tasck])>/g,(m,sl,c)=>sl?'</span>':`<span class="${c}">`);
+
+/* ---- Idioma ---- */
+let LANG='es';try{LANG=localStorage.getItem('tat-lang')||'es'}catch(e){}
+const L=(es,en)=>LANG==='en'?en:es;
+const RENDER=[];
+
+/* ---- Servicios ---- */
+const svc=[
+['web','Diseño web moderno','Sitios a medida, rápidos y adaptados a celular, con la identidad de tu marca.','Modern web design','Custom, fast, mobile-ready sites built around your brand.'],
+['code','Desarrollo y sistemas','Paneles de administración, generación de PDF y sistemas web con base de datos.','Development and systems','Admin panels, PDF generation and web systems with databases.'],
+['seo','SEO y Google','Datos estructurados, sitemap, Search Console, Bing y Google Business.','SEO and Google','Structured data, sitemap, Search Console, Bing and Google Business.'],
+['chat','WhatsApp integrado','Formularios y botones que abren WhatsApp con el mensaje ya escrito.','WhatsApp built in','Forms and buttons that open WhatsApp with the message already written.'],
+['lock','Seguridad','Accesos con código de un solo uso, cabeceras seguras y secretos protegidos.','Security','One-time-code logins, secure headers and protected secrets.'],
+['host','Dominio y hosting','Configuración de dominio, DNS, SSL y publicación automática en Cloudflare.','Domain and hosting','Domain, DNS and SSL setup, with automatic publishing on Cloudflare.']];
+RENDER.push(()=>{document.getElementById('svc').innerHTML=svc.map(([i,t,d,te,de])=>`<article><svg viewBox="0 0 48 48">${defs}${ic[i]}</svg><h3>${L(t,te)}</h3><p>${L(d,de)}</p></article>`).join('')});
+
+/* ---- Cifras ---- */
+const CIF=[[3,'','Proyectos publicados','Projects launched'],[40,'+','Páginas en línea','Pages live'],[2,'','Idiomas por sitio','Languages per site'],[100,'%','Con WhatsApp integrado','With WhatsApp built in']];
+RENDER.push(()=>{document.getElementById('cf').innerHTML=CIF.map(([n,s,t,te])=>`<div><b data-n="${n}" data-s="${s}">${n}${s}</b><span>${L(t,te)}</span></div>`).join('')});
+
+/* ---- Proyectos: casos de éxito en pantallas 3D ---- */
+const proj=[
+{img:'fbg.webp',name:'FBG Wood Flooring Corp.',url:'https://fbgwoodflooringcorp.com',
+ tag:['Sitio web bilingüe · Nueva York','Bilingual website · New York'],
+ reto:['Necesitaba una web profesional para captar clientes en inglés y español, y una forma rápida de hacer presupuestos.','They needed a professional site to win clients in English and Spanish, plus a fast way to send estimates.'],
+ sol:['Sitio bilingüe de 34 páginas, galería 3D con 32 fotos y 21 videos, y panel privado para comprobantes y presupuestos en PDF.','A 34-page bilingual site, a 3D gallery with 32 photos and 21 videos, and a private panel for PDF receipts and estimates.'],
+ res:['Publicado en su dominio, verificado en Google Search Console y recibiendo contactos directos por WhatsApp.','Live on its own domain, verified in Google Search Console and receiving direct WhatsApp leads.'],
+ tech:['HTML/CSS/JS','Cloudflare Workers','Supabase','Telegram bot']},
+{img:'aa.webp',name:'A&A Wood Flooring, Inc.',url:'https://aawoodfloorsinc.com',
+ tag:['Sitio web bilingüe · NY, NJ y CT','Bilingual website · NY, NJ & CT'],
+ reto:['Atender clientes en tres estados desde un solo sitio, sin perder visibilidad en cada zona.','Serve clients in three states from a single site without losing local visibility.'],
+ sol:['Web en inglés y español con una página por estado y un formulario que llega directo a su correo.','An English and Spanish site with one page per state and a form that goes straight to their inbox.'],
+ res:['Dado de alta en Google, Bing y Google Analytics, con sitemap aceptado y datos estructurados válidos.','Registered with Google, Bing and Google Analytics, with an accepted sitemap and valid structured data.'],
+ tech:['Cloudflare Worker','Email Routing','GA4','Schema.org']},
+{img:'teltec.webp',name:'Teltec Net',url:'',
+ tag:['Sistema web · Proveedor de internet','Web system · Internet provider'],
+ reto:['Un proveedor de internet necesitaba controlar su cartera de clientes y los cobros de cada mes.','An internet provider needed to manage its customer base and monthly billing.'],
+ sol:['Sistema con módulo de clientes (crear, buscar, importar y exportar) y módulo de recaudación (pagos, deudas y estadísticas).','A system with a customer module (create, search, import, export) and a billing module (payments, debts, statistics).'],
+ res:['Toda la gestión en un panel web con base de datos PostgreSQL.','All management in one web panel backed by PostgreSQL.'],
+ tech:['Next.js','Django','PostgreSQL']}];
+RENDER.push(()=>{
+ document.getElementById('proj').innerHTML=proj.map(p=>`<article class="pc">
+<div class="dev"><div class="lap"><div class="scrn"><img src="${p.img}" alt="${esc(L('Captura del proyecto ','Screenshot of ')+p.name)}" loading="lazy"></div><div class="base"></div></div><div class="phone"><img src="${p.img}" alt="" loading="lazy"></div></div>
+<div><span class="tag">${esc(L(...p.tag))}</span><h3>${esc(p.name)}</h3>
+<dl class="case"><div><dt>${L('Reto','Challenge')}</dt><dd>${esc(L(...p.reto))}</dd></div><div><dt>${L('Solución','Solution')}</dt><dd>${esc(L(...p.sol))}</dd></div><div><dt>${L('Resultado','Result')}</dt><dd>${esc(L(...p.res))}</dd></div></dl>
+<div class="tech">${p.tech.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
+${p.url?`<a class="btn ghost" href="${p.url}" target="_blank" rel="noopener">${L('Ver sitio en vivo','View live site')} ↗</a>`:`<a class="btn ghost" href="https://wa.me/${WA}?text=${encodeURIComponent(L('Hola TAT Studio, quiero un sistema como el de Teltec Net.','Hi TAT Studio, I want a system like Teltec Net.'))}" target="_blank" rel="noopener">${L('Quiero un sistema así','I want a system like this')}</a>`}
+</div></article>`).join('');
+ if(!RM&&matchMedia('(pointer:fine)').matches)document.querySelectorAll('.dev').forEach(d=>{
+  d.addEventListener('pointermove',e=>{const r=d.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;d.style.setProperty('--rx',(-y*10)+'deg');d.style.setProperty('--ry',(x*14)+'deg')});
+  d.addEventListener('pointerleave',()=>{d.style.setProperty('--rx','0deg');d.style.setProperty('--ry','0deg')});
+ });
+});
+
+/* ---- Proceso ---- */
+const steps=[['Conversamos','Nos cuentas tu negocio por WhatsApp y definimos objetivos.','We talk','You tell us about your business and we set goals.'],['Diseñamos','Te mostramos la propuesta visual antes de programar.','We design','You see the visual proposal before any code is written.'],['Programamos','Desarrollamos, conectamos dominio y optimizamos para Google.','We build','We develop, connect your domain and optimize for Google.'],['Publicamos','Entregamos tu sitio con documentación y soporte.','We launch','You get your site with documentation and support.']];
+RENDER.push(()=>{document.getElementById('steps').innerHTML=steps.map(([t,d,te,de],i)=>`<div class="gs1"><b>${i+1}</b><h3>${L(t,te)}</h3><p>${L(d,de)}</p></div>`).join('')});
+
+/* ---- Testimonios: agrega aquí solo testimonios reales ---- */
+const TESTI=[
+ /* {texto:'…', nombre:'Nombre', empresa:'Empresa', foto:''} */
+];
+RENDER.push(()=>{
+ const s=document.getElementById('testimonios');s.hidden=!TESTI.length;
+ document.getElementById('tst').innerHTML=TESTI.map(t=>`<figure><blockquote>“${esc(t.texto)}”</blockquote><figcaption>${t.foto?`<img src="${esc(t.foto)}" alt="">`:''}<span><b>${esc(t.nombre)}</b>${esc(t.empresa)}</span></figcaption></figure>`).join('');
+});
+
+/* ---- Planes ---- */
+const PLANES=[
+ {k:'basico',n:['Básico','Starter'],f:['Para empezar a tener presencia en internet.','To get your business online.'],it:[['Página de presentación','One-page website'],['Diseño adaptado a celular','Mobile-ready design'],['Botón y formulario a WhatsApp','WhatsApp button and form'],['Dominio y certificado SSL','Domain and SSL certificate'],['Alta en Google Search Console','Google Search Console setup']]},
+ {k:'pro',top:1,n:['Profesional','Professional'],f:['Para negocios que quieren captar clientes cada semana.','For businesses that want new clients every week.'],it:[['Sitio de varias páginas','Multi-page website'],['Español e inglés','Spanish and English'],['Galería de fotos y videos','Photo and video gallery'],['SEO completo: sitemap, datos estructurados, Bing','Full SEO: sitemap, structured data, Bing'],['Google Analytics y Google Business','Google Analytics and Google Business'],['Documentación y soporte','Documentation and support']]},
+ {k:'medida',n:['A medida','Custom'],f:['Para procesos propios: clientes, cobros, documentos.','For your own processes: clients, billing, documents.'],it:[['Sistema web con base de datos','Web system with a database'],['Panel de administración','Admin panel'],['Comprobantes y presupuestos en PDF','PDF receipts and estimates'],['Accesos seguros con código','Secure code-based login'],['Importar y exportar datos','Data import and export']]}];
+RENDER.push(()=>{
+ document.getElementById('pl').innerHTML=PLANES.map(p=>`<article class="${p.top?'top':''}">${p.top?`<span class="bd">${L('Más elegido','Most popular')}</span>`:''}<h3>${L(...p.n)}</h3><p class="for">${L(...p.f)}</p><ul>${p.it.map(x=>`<li>${L(...x)}</li>`).join('')}</ul><a class="btn ${p.top?'wa':'ghost'}" href="#cotizador" data-plan="${p.k}">${L('Cotizar este plan','Quote this plan')}</a></article>`).join('');
+});
+
+/* ---- Cotizador ---- */
+/* Si quieres mostrar precios, escribe aquí tus valores en USD (desde, hasta) por plan. Vacío = "precio exacto por WhatsApp". */
+const PRECIOS={/* basico:[0,0], pro:[0,0], medida:[0,0] */};
+const QT=[['landing',10,['Página de presentación','One-page site'],['Una sola página','Single page']],['corp',30,['Sitio corporativo','Business website'],['Varias secciones','Several sections']],['tienda',55,['Tienda en línea','Online store'],['Catálogo y pedidos','Catalog and orders']],['sistema',70,['Sistema a medida','Custom system'],['Panel y base de datos','Panel and database']]];
+const QE=[['bil',12,['Español e inglés','Spanish and English']],['panel',15,['Panel de administración','Admin panel']],['gal',6,['Galería de fotos y videos','Photo and video gallery']],['seo',8,['SEO avanzado','Advanced SEO']],['blog',8,['Blog o noticias','Blog or news']],['sop',0,['Soporte mensual','Monthly support']]];
+const QW=[['normal',0,['Sin apuro','No rush']],['pronto',10,['Lo antes posible','As soon as possible']]];
+const qstate={type:'corp',ext:new Set(['seo']),time:'normal'};
+RENDER.push(()=>{
+ const opt=(name,type,k,lab,sub,chk)=>`<label><input type="${type}" name="${name}" value="${k}" ${chk?'checked':''}><span class="bx"></span><span>${lab}${sub?`<small>${sub}</small>`:''}</span></label>`;
+ document.getElementById('qtype').innerHTML=QT.map(([k,,n,s])=>opt('qt','radio',k,L(...n),L(...s),qstate.type===k)).join('');
+ document.getElementById('qext').innerHTML=QE.map(([k,,n])=>opt('qe','checkbox',k,L(...n),'',qstate.ext.has(k))).join('');
+ document.getElementById('qtime').innerHTML=QW.map(([k,,n])=>opt('qw','radio',k,L(...n),'',qstate.time===k)).join('');
+ qcalc();
+});
+function qcalc(){
+ const pg=+document.getElementById('qpg').value;document.getElementById('qpgo').textContent=pg;
+ const t=QT.find(x=>x[0]===qstate.type),w=QW.find(x=>x[0]===qstate.time);
+ let sc=t[1]+Math.min(pg*2,30)+[...qstate.ext].reduce((a,k)=>a+QE.find(x=>x[0]===k)[1],0)+w[1];sc=Math.min(100,sc);
+ const plan=qstate.type==='sistema'||sc>=70?PLANES[2]:sc>=35?PLANES[1]:PLANES[0];
+ document.getElementById('qm').style.width=sc+'%';
+ document.getElementById('qplan').textContent=L(...plan.n);
+ const pr=PRECIOS[plan.k];
+ document.getElementById('qprice').textContent=pr?L(`Desde $${pr[0]} hasta $${pr[1]}`,`From $${pr[0]} to $${pr[1]}`):L('Te enviamos el precio exacto por WhatsApp.','We send you the exact price on WhatsApp.');
+ const sum=[L(...t[2]),L(`${pg} página${pg>1?'s':''}`,`${pg} page${pg>1?'s':''}`),...[...qstate.ext].map(k=>L(...QE.find(x=>x[0]===k)[2])),L(...w[2])];
+ document.getElementById('qsum').innerHTML=sum.map(x=>`<li>${esc(x)}</li>`).join('');
+ qstate.summary=sum;qstate.plan=L(...plan.n);
+}
+document.getElementById('qf').addEventListener('change',e=>{
+ const i=e.target;if(i.name==='qt')qstate.type=i.value;if(i.name==='qw')qstate.time=i.value;if(i.name==='qe')i.checked?qstate.ext.add(i.value):qstate.ext.delete(i.value);qcalc();
+});
+document.getElementById('qpg').addEventListener('input',qcalc);
+document.getElementById('qsend').addEventListener('click',()=>{
+ const n=document.getElementById('qname').value.trim();
+ saveMsg({nombre:n||'(sin nombre)',contacto:'WhatsApp',tipo:qstate.plan,mensaje:qstate.summary.join(' · '),origen:'cotizador'});
+ const txt=L(`Hola TAT Studio${n?', soy '+n:''}. Hice mi cotización en su web:\n`,`Hi TAT Studio${n?", I'm "+n:''}. I made my quote on your site:\n`)+qstate.summary.map(x=>'• '+x).join('\n')+L(`\nPlan recomendado: ${qstate.plan}`,`\nRecommended plan: ${qstate.plan}`);
+ const a=document.createElement('a');a.href=`https://wa.me/${WA}?text=${encodeURIComponent(txt)}`;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(!b)return;const k=b.dataset.plan;qstate.type=k==='basico'?'landing':k==='pro'?'corp':'sistema';if(k==='pro'){qstate.ext.add('bil');qstate.ext.add('gal')}if(k==='medida')qstate.ext.add('panel');RENDER_ALL&&RENDER_ALL()});
+
+/* ---- Boceto → web ---- */
+{
+ const c=document.getElementById('cmp'),r=document.getElementById('cmpr');
+ r.addEventListener('input',()=>c.style.setProperty('--p',r.value+'%'));
+ if(!RM){let done=false;new IntersectionObserver(([e],o)=>{if(!e.isIntersecting||done)return;done=true;o.disconnect();let t0=null;const f=ts=>{t0??=ts;const k=Math.min(1,(ts-t0)/1800);const v=50+Math.sin(k*Math.PI*2)*30*(1-k);c.style.setProperty('--p',v+'%');r.value=v;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)},{threshold:.5}).observe(c)}
+}
+
+/* ---- Formulario → WhatsApp (con auditoría gratis) ---- */
+const ft=document.getElementById('ft'),fwl=document.getElementById('fwl');
+const syncAudit=()=>{fwl.hidden=ft.value!=='audit'};ft.addEventListener('change',syncAudit);
+document.getElementById('aud').addEventListener('click',()=>{ft.value='audit';syncAudit();document.getElementById('contacto').scrollIntoView({behavior:RM?'auto':'smooth'});setTimeout(()=>document.getElementById('fw').focus({preventScroll:true}),600)});
+document.getElementById('f').addEventListener('submit',e=>{
+ e.preventDefault();
+ const v=id=>document.getElementById(id).value.trim();
+ saveMsg({nombre:v('fn'),contacto:v('fc'),tipo:ft.options[ft.selectedIndex].text,web:v('fw'),mensaje:v('fm'),origen:ft.value==='audit'?'auditoría':'formulario'});
+ const tipo=ft.options[ft.selectedIndex].text,web=v('fw');
+ const txt=L(`Hola TAT Studio, soy ${v('fn')}.\nContacto: ${v('fc')}\nMe interesa: ${tipo}.`,`Hi TAT Studio, I'm ${v('fn')}.\nContact: ${v('fc')}\nI'm interested in: ${tipo}.`)+(web&&ft.value==='audit'?L(`\nMi web actual: ${web}`,`\nMy current site: ${web}`):'')+(v('fm')?'\n'+v('fm'):'');
+ const a=document.createElement('a');a.href=`https://wa.me/${WA}?text=${encodeURIComponent(txt)}`;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+});
+
+RENDER.forEach(f=>f());
+
+/* ---- Redes sociales: pega aquí los enlaces ---- */
+{
+ const G={
+  ig:'<svg viewBox="0 0 24 24"><rect class="gs1" x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2"/><circle class="gs1" cx="12" cy="12" r="4.1"/><circle class="gf1" cx="17.3" cy="6.7" r="1.2"/></svg>',
+  fb:'<svg viewBox="0 0 24 24"><path class="gf1" d="M13.6 21v-7.4h2.5l.4-3h-2.9V8.8c0-.9.3-1.5 1.5-1.5h1.5V4.6c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.3H8.2v3h2.5V21z"/></svg>',
+  tt:'<svg viewBox="0 0 24 24"><path class="gf1" d="M16.2 3h-3v12.2a2.7 2.7 0 1 1-2.7-2.7c.3 0 .5 0 .8.1V9.5a5.8 5.8 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4 1.2V7.3a4 4 0 0 1-4-4.3z"/></svg>',
+  li:'<svg viewBox="0 0 24 24"><rect class="gf1" x="4" y="9.2" width="3.4" height="10.8" rx=".6"/><circle class="gf1" cx="5.7" cy="5.6" r="2"/><path class="gf1" d="M10 9.2h3.2v1.5c.6-1 1.8-1.8 3.5-1.8 3 0 3.6 2 3.6 4.6V20h-3.4v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9V20H10z"/></svg>',
+  wa:'<svg viewBox="0 0 24 24"><path class="gs1" d="M4.3 19.7l1.1-3.9A8.2 8.2 0 1 1 8.4 18.6z"/><path class="gf1" d="M9.3 7.9c.2-.4.4-.4.6-.4h.5c.2 0 .4 0 .5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c-.1.1-.2.3 0 .5.5.8 1.3 1.6 2.3 2.1.2.1.4.1.5-.1l.6-.7c.2-.2.3-.2.5-.1l1.5.7c.2.1.4.2.4.4 0 .5-.2 1.2-.9 1.5-.6.3-1.4.4-3.1-.4-2-.9-3.3-2.8-3.6-3.3-.3-.5-.7-1.3-.6-2.1.1-.6.4-1.1.7-1.4z"/></svg>'};
+ const SOC=[
+  {k:'fb',n:'Facebook',c:'#1877f2',g:'linear-gradient(140deg,#3b8bff,#0b5ed7)',url:'',t:'Novedades y proyectos',te:'News and projects'},
+  {k:'ig',n:'Instagram',c:'#e1306c',g:'linear-gradient(45deg,#feda75 0%,#fa7e1e 25%,#d62976 55%,#962fbf 78%,#4f5bd5 100%)',url:'',t:'Diseños y detrás de cámaras',te:'Designs and behind the scenes'},
+  {k:'tt',n:'TikTok',c:'#25f4ee',g:'linear-gradient(140deg,#2a2a2e,#000)',url:'',t:'Webs programándose en video',te:'Websites being coded on video'},
+  {k:'li',n:'LinkedIn',c:'#0a66c2',g:'linear-gradient(140deg,#1e88e5,#0a58b0)',url:'',t:'Trabajo con empresas',te:'Working with businesses'},
+  {k:'wa',n:'WhatsApp',c:'#25d366',g:'linear-gradient(140deg,#45e07f,#128c7e)',url:'https://wa.me/'+WA,t:'Escríbenos directo',te:'Message us directly'}];
+ const arrow='<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+ const card=x=>`<a class="sc" href="${x.url||'#redes'}" ${x.url?'target="_blank" rel="noopener"':'aria-disabled="true" tabindex="-1"'} style="--c:${x.c};--g:${x.g}"><span class="sico ${x.k}">${G[x.k]}</span>${x.url?`<span class="sgo" aria-hidden="true">${arrow}</span>`:`<span class="soon">${L('Muy pronto','Coming soon')}</span>`}<span class="stx"><b>${x.n}</b><span>${L(x.t,x.te)}</span></span></a>`;
+ window.TAT_rerenderSoc=()=>{document.getElementById('soc').innerHTML=SOC.map(card).join('');document.getElementById('fsoc').innerHTML=SOC.filter(x=>x.url).map(x=>`<a href="${x.url}" target="_blank" rel="noopener" aria-label="${x.n}" style="--g:${x.g}">${G[x.k]}</a>`).join('')};
+ window.TAT_setSocials=(r,wa)=>{const m={fb:'facebook',ig:'instagram',tt:'tiktok',li:'linkedin'};SOC.forEach(x=>{if(x.k==='wa')x.url='https://wa.me/'+wa;else{const u=String(r?.[m[x.k]]||'').trim();x.url=/^https:\/\//.test(u)?u:''}});window.TAT_rerenderSoc()};
+ window.TAT_rerenderSoc();
+ document.getElementById('fsoc').innerHTML=SOC.filter(x=>x.url).map(x=>`<a href="${x.url}" target="_blank" rel="noopener" aria-label="${x.n}" style="--g:${x.g}">${G[x.k]}</a>`).join('');
+}
+
+/* ---- Aparición al desplazarse ---- */
+{
+ const st=document.createElement('style');
+ st.textContent='.rv{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}.rv.in{opacity:1;transform:none}@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}}';
+ document.head.appendChild(st);
+ document.querySelectorAll('.hd,.svc article,.pc,.st,.ct>*,.soc a,.pl article,.cf>div,.cmp,.qz>*').forEach((e,i)=>{e.classList.add('rv');e.style.transitionDelay=(i%3)*90+'ms'});
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+ document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+}
+
+/* ---- Hero: código que se escribe solo ---- */
+const hero={visible:true};
+{
+ const stage=document.getElementById('stage');
+ new IntersectionObserver(([e])=>{hero.visible=e.isIntersecting}).observe(stage);
+ const snips=[
+  ['app/page.jsx',['<k>import</k> { Hero, Bot } <k>from</k> <s>"@/tat/ui"</s>;','','<k>export default function</k> <a>Inicio</a>() {','  <k>return</k> (','    <t>&lt;Hero</t> <a>titulo</a>=<s>"Tu próxima web"</s><t>&gt;</t>','      <t>&lt;Bot</t> <a>nombre</a>=<s>"TAT-Bot"</s> <a>modo</a>=<s>"asistente"</s> <t>/&gt;</t>','    <t>&lt;/Hero&gt;</t>','  );','}']],
+  ['api/contacto.js',['<c>// recibe el formulario y avisa por WhatsApp</c>','<k>export async function</k> <a>POST</a>(req) {','  <k>const</k> datos = <k>await</k> req.<a>json</a>();','  <k>await</k> <a>notificar</a>({ canal: <s>"whatsapp"</s>, ...datos });','  <k>return</k> Response.<a>json</a>({ ok: <k>true</k> });','}']],
+  ['styles/lab.css',['<a>.laboratorio</a> {','  <k>background</k>: <s>radial-gradient</s>(#1d5bff, #040a1c);','  <k>backdrop-filter</k>: blur(12px);','}','<a>.bot .ojos</a> { <k>color</k>: <s>#19d3ff</s>; <k>animation</k>: parpadeo 4s; }']]];
+ const el=document.getElementById('hcode'),fn=document.getElementById('edf');
+ async function typeLoop(){
+  for(let n=0;;n=(n+1)%snips.length){
+   const [file,lines]=snips[n];fn.textContent=file;el.innerHTML='';
+   for(const line of lines){
+    const div=document.createElement('div');el.appendChild(div);
+    const parts=hl(line).split(/(<[^>]+>|&[a-z]+;)/).filter(Boolean);let out='';
+    for(const p of parts){
+     if(p[0]==='<'){out+=p;continue}
+     for(const ch of (p[0]==='&'?[p]:[...p])){
+      while(!hero.visible)await sleep(400);
+      out+=ch;div.innerHTML=out+'<span class="cur"></span>';await sleep(26);
+     }
+    }
+    div.innerHTML=out;await sleep(120);
+   }
+   await sleep(2200);
+  }
+ }
+ /* terminal */
+ const tl=document.getElementById('tl'),bpst=document.getElementById('bpst');
+ const seq=[['$ git push origin main',''],['› compilando módulos…','dim'],['› optimizando imágenes…','dim'],['✓ build listo','ok'],['› conectando con el servidor…','dim'],['✓ sitio publicado en producción','ok']];
+ async function termLoop(){
+  for(;;){
+   tl.innerHTML='';
+   for(const [t,c] of seq){
+    while(!hero.visible)await sleep(400);
+    const d=document.createElement('div');d.className=c;d.textContent=t;tl.appendChild(d);
+    if(tl.children.length>5)tl.firstChild.remove();
+    bpst.textContent=c==='ok'?'✓ ok':'● …';
+    await sleep(c==='ok'?1400:900);
+   }
+   await sleep(2000);
+  }
+ }
+ function staticFill(){
+  fn.textContent=snips[0][0];el.innerHTML=snips[0][1].map(l=>`<div>${hl(l)}</div>`).join('');
+  tl.innerHTML=seq.slice(-5).map(([t,c])=>`<div class="${c}">${esc(t)}</div>`).join('');bpst.textContent='✓ ok';
+ }
+ document.addEventListener('introdone',()=>{if(RM)staticFill();else{typeLoop();termLoop();}},{once:true});
+}
+
+/* ---- TAT-Bot: mascota ---- */
+{
+ const bot=document.getElementById('bot'),bub=document.getElementById('bub'),head=document.getElementById('bhead'),eyes=document.getElementById('beyes'),blink=document.getElementById('bblink');
+ const mbot=document.getElementById('mbot'),mbub=document.getElementById('mbub'),mbtn=document.getElementById('mbtn');
+ let bt;
+ function say(t,ms=3800,target=bub){target.textContent=t;target.classList.add('on');clearTimeout(target._t);target._t=setTimeout(()=>target.classList.remove('on'),ms)}
+ /* mini bot: copia de la cabeza */
+ const mini=new Image();mini.src='mascota_head.webp';mini.alt='';mbtn.appendChild(mini);
+ /* entrada */
+ document.addEventListener('introdone',async()=>{
+  bot.classList.add('in');
+  if(RM){say('Soy TAT-Bot. ¿En qué proyecto trabajamos?',6000);return}
+  await sleep(900);say('Sistema en línea. Soy TAT-Bot.');
+  await sleep(4400);say('Estoy programando tu próxima web…');
+ },{once:true});
+ /* parpadeo */
+ if(!RM)(function loop(){setTimeout(()=>{blink.classList.add('b');setTimeout(()=>blink.classList.remove('b'),130);loop()},2600+Math.random()*2600)})();
+ /* mirar al usuario */
+ let px=0,py=0,raf=0;
+ function look(){raf=0;
+  const r=head.getBoundingClientRect();if(!r.width)return;
+  const dx=Math.max(-1,Math.min(1,(px-(r.left+r.width/2))/(innerWidth/2)));
+  const dy=Math.max(-1,Math.min(1,(py-(r.top+r.height/2))/(innerHeight/2)));
+  eyes.style.transform=`translate(${dx*4}px,${dy*3}px)`;
+  head.style.transform=`perspective(700px) rotateY(${dx*9}deg) rotateX(${-dy*5}deg)`;
+ }
+ if(!RM)addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY;if(!raf)raf=requestAnimationFrame(look)},{passive:true});
+ /* reacción al clic */
+ const quips=['Doble clic y abro mi chat de asistente.','¿Un proyecto nuevo? Compilo en cuanto me escribas.','Cero errores en consola. Así trabajo.','Mis ojos LED ven cada píxel.','Bajo un poco más y ves nuestros proyectos.'];
+ let qi=0;
+ bot.addEventListener('click',()=>{bot.classList.remove('jolt');void bot.offsetWidth;bot.classList.add('jolt','hot');setTimeout(()=>bot.classList.remove('hot'),900);say(quips[qi++%quips.length])});
+ /* reaccionar al desplazamiento */
+ const msgs={cifras:'Números reales, sin adornos.',boceto:'Desliza: así nace una web.',planes:'¿Cuál va contigo? El del medio es el favorito.',cotizador:'Arma tu proyecto y te digo qué plan va contigo.',tiktok:'Ahí estoy yo, programando en video.',servicios:'Esto es lo que sabemos hacer.',proyectos:'Proyectos reales, ya publicados.',proceso:'Cuatro pasos, cero sorpresas.',faq:'¿Dudas? Usa el buscador.',redes:'Síguenos: subimos avances seguido.',contacto:'Escribe aquí: me llega directo a WhatsApp.'};
+ let last='';
+ const so=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;const id=e.target.id;
+  if(id==='inicio'){mbot.classList.remove('on');return}
+  mbot.classList.add('on');
+  if(id!==last&&msgs[id]){last=id;say(msgs[id],3200,mbub)}
+ }),{threshold:.35});
+ ['inicio','cifras','servicios','proyectos','boceto','proceso','planes','cotizador','faq','redes','tiktok','contacto'].forEach(id=>{const s=document.getElementById(id);if(s)so.observe(s)});
+ /* inclinación al desplazar dentro del hero */
+ if(!RM){let sr=0;addEventListener('scroll',()=>{if(sr)return;sr=requestAnimationFrame(()=>{sr=0;const y=Math.min(scrollY,500);bot.style.translate=`0 ${y*.08}px`})},{passive:true})}
+}
+
+/* ---- FAQ ---- */
+{
+ const IC={
+  todas:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+  diseno:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  desarrollo:'<path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 4l-4 16"/>',
+  seo:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M8 12l2-2 2 2 3-3"/>',
+  cuentas:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  soporte:'<path d="M4 13a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-2v-6h4M4 13v4a2 2 0 0 0 2 2h2v-6H4"/>'};
+ const CATS=[['todas','Todas','All'],['diseno','Diseño','Design'],['desarrollo','Desarrollo','Development'],['seo','Google y SEO','Google and SEO'],['cuentas','Precios y cuentas','Pricing and accounts'],['soporte','Soporte','Support']];
+ const FAQ=[
+  ['diseno','¿Cuánto tiempo toma hacer mi página web?','Depende del tamaño del proyecto: una página de presentación toma menos tiempo que un sitio con panel de administración o varios idiomas. Al cotizar te damos un cronograma por etapas.','How long does it take to build my website?','It depends on the size of the project: a one-page site takes less time than a site with an admin panel or several languages. With your quote we give you a timeline by stages.'],
+  ['diseno','¿Mi web se verá bien en celulares?','Sí. Diseñamos pensando primero en el celular y probamos el sitio en distintos tamaños de pantalla antes de publicarlo.','Will my site look good on phones?','Yes. We design mobile-first and test the site on different screen sizes before launch.'],
+  ['diseno','¿Puedo ver el diseño antes de que lo programen?','Sí. Te mostramos la propuesta visual y la ajustamos contigo antes de escribir el código.','Can I see the design before you code it?','Yes. We show you the visual proposal and adjust it with you before writing any code.'],
+  ['desarrollo','¿Pueden hacer mi web en dos idiomas?','Sí. Sitios como FBG Wood Flooring y A&A Wood Flooring tienen versión completa en inglés y en español.','Can you build my site in two languages?','Yes. Sites like FBG Wood Flooring and A&A Wood Flooring have full English and Spanish versions.'],
+  ['desarrollo','¿Hacen sistemas además de páginas web?','Sí: paneles de administración, generación de comprobantes y presupuestos en PDF, y sistemas de gestión de clientes y cobros como el de Teltec Net.','Do you build systems as well as websites?','Yes: admin panels, PDF receipts and estimates, and customer and billing systems like the one for Teltec Net.'],
+  ['desarrollo','¿Cómo me llegan los mensajes de mis clientes?','Con formularios y botones que abren WhatsApp con el mensaje ya escrito, o que envían los datos a tu correo.','How do my clients’ messages reach me?','Through forms and buttons that open WhatsApp with the message already written, or that send the details to your email.'],
+  ['seo','¿Mi página aparecerá en Google?','Dejamos el sitio preparado: Search Console, sitemap, datos estructurados y ficha de Google Business. El posicionamiento llega con el tiempo y nadie puede garantizar una posición.','Will my site show up on Google?','We set everything up: Search Console, sitemap, structured data and a Google Business profile. Rankings take time and nobody can guarantee a position.'],
+  ['seo','¿Incluye dominio y hosting?','Te ayudamos a registrar el dominio, configurar el DNS y el certificado SSL, y publicar el sitio, por ejemplo en Cloudflare.','Are domain and hosting included?','We help you register the domain, set up DNS and SSL, and publish the site, for example on Cloudflare.'],
+  ['cuentas','¿Cuánto cuesta una página web?','Depende del alcance: número de páginas, idiomas, sistemas y funciones. Usa el cotizador o cuéntanos tu proyecto en el formulario y te enviamos el precio.','How much does a website cost?','It depends on scope: number of pages, languages, systems and features. Use the quote tool or tell us about your project and we send you the price.'],
+  ['cuentas','¿Las cuentas y el dominio quedan a mi nombre?','Recomendamos que el dominio, el hosting y las cuentas de Google queden a tu nombre, con acceso para nosotros para dar soporte.','Are the accounts and domain in my name?','We recommend that the domain, hosting and Google accounts are in your name, with access for us to provide support.'],
+  ['soporte','¿Qué recibo al terminar el proyecto?','Tu sitio publicado y una documentación con las cuentas, los servicios usados y cómo se hacen los cambios.','What do I get when the project is done?','Your live site plus documentation of the accounts, the services used and how changes are made.'],
+  ['soporte','¿Puedo pedir cambios después de publicar?','Sí. Escríbenos y actualizamos textos, fotos, videos o funciones según lo que necesites.','Can I request changes after launch?','Yes. Write to us and we update text, photos, videos or features as you need.']];
+ window.TAT_FAQ=FAQ.map(f=>[f[0],f[1],f[2]]);
+ window.TAT_setFAQ=list=>{const ok=list.filter(f=>f&&f.q&&f.a&&(f.q.es||f.q.en));if(!ok.length)return;FAQ.length=0;ok.forEach(f=>FAQ.push([f.cat||'diseno',f.q.es||f.q.en,f.a.es||f.a.en,f.q.en||f.q.es,f.a.en||f.a.es]));window.TAT_FAQ=FAQ.map(f=>[f[0],f[1],f[2]]);window.TAT_rerenderFAQ()};
+ const catsEl=document.getElementById('cats'),qs=document.getElementById('qs'),q=document.getElementById('fsq');
+ let cat='todas';
+ const svg=k=>`<svg viewBox="0 0 24 24">${IC[k]}</svg>`;
+ const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+ const Q=f=>L(f[1],f[3]),A=f=>L(f[2],f[4]);
+ function mark(text,term){
+  if(!term)return esc(text);
+  const n=norm(text),t=norm(term);let out='',i=0,j;
+  while((j=n.indexOf(t,i))>-1){out+=esc(text.slice(i,j))+'<mark>'+esc(text.slice(j,j+t.length))+'</mark>';i=j+t.length}
+  return out+esc(text.slice(i));
+ }
+ function renderCats(){catsEl.innerHTML=CATS.map(([k,t,te])=>`<button type="button" data-c="${k}" aria-pressed="${k===cat}">${svg(k)}${L(t,te)}<span>${k==='todas'?FAQ.length:FAQ.filter(f=>f[0]===k).length}</span></button>`).join('')}
+ function render(){
+  const term=q.value.trim();
+  const list=FAQ.map((f,i)=>[f,i]).filter(([f])=>(cat==='todas'||f[0]===cat)&&(!term||norm(Q(f)+' '+A(f)).includes(norm(term))));
+  qs.innerHTML=list.length?list.map(([f,i])=>`<div class="qi"><h3><button type="button" aria-expanded="false" aria-controls="qa${i}" id="qb${i}"><span class="ic">${svg(f[0])}</span><span>${mark(Q(f),term)}</span><span class="pm"></span></button></h3><div class="qa" id="qa${i}" role="region" aria-labelledby="qb${i}"><div><p>${mark(A(f),term)}</p></div></div></div>`).join('')
+   :`<div class="fempty">${L('No encontramos esa pregunta.','We couldn’t find that question.')} <a href="#contacto">${L('Pregúntanos directamente','Ask us directly')}</a>.</div>`;
+  if(term&&list.length===1)qs.querySelector('button').click();
+ }
+ window.TAT_rerenderFAQ=()=>{renderCats();render()};
+ catsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;catsEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+ qs.addEventListener('click',e=>{const b=e.target.closest('.qi button');if(!b)return;const it=b.closest('.qi'),op=!it.classList.contains('op');it.classList.toggle('op',op);b.setAttribute('aria-expanded',op)});
+ q.addEventListener('input',render);
+ renderCats();render();
+}
+
+/* ---- Traducción ES / EN ---- */
+const I18N={
+ nav_s:['Servicios','Services'],nav_p:['Proyectos','Projects'],nav_pl:['Planes','Plans'],nav_f:['FAQ','FAQ'],nav_r:['Redes','Social'],nav_c:['Contacto','Contact'],nav_q:['Cotizar','Get a quote'],
+ lema:['De la idea a la web','From idea to website'],
+ h1:['Tu próxima web, <em>programada en tiempo real</em>','Your next website, <em>coded in real time</em>'],
+ hp:['En nuestro laboratorio diseñamos, programamos y publicamos sitios y sistemas a la medida: rápidos, bilingües y listos para Google.','In our lab we design, code and launch custom websites and systems: fast, bilingual and ready for Google.'],
+ cta1:['Cotiza por WhatsApp','Get a quote on WhatsApp'],cta2:['Ver proyectos','See projects'],
+ ch1:['Diseño a medida','Custom design'],ch2:['Sistemas web','Web systems'],ch3:['SEO y Google','SEO and Google'],
+ sv_h:['Todo lo que tu web necesita, en un solo estudio','Everything your website needs, in one studio'],sv_p:['Desde el diseño hasta el dominio, el posicionamiento y el soporte después de publicar.','From design to domain, search ranking and support after launch.'],
+ pr_h:['Proyectos realizados','Our work'],pr_p:['Casos reales: el reto de cada cliente, lo que construimos y el resultado.','Real cases: each client’s challenge, what we built and the result.'],
+ bo_h:['De la idea a la web, en un solo gesto','From idea to website, in one swipe'],bo_p:['Desliza para ver cómo un boceto se convierte en un sitio publicado. Este es el proyecto de FBG Wood Flooring.','Slide to see a wireframe become a live website. This is the FBG Wood Flooring project.'],bo_l:['Boceto','Wireframe'],bo_r:['Web final','Final site'],
+ ts_h:['Lo que dicen nuestros clientes','What our clients say'],
+ pc_h:['Así trabajamos tu proyecto','How we work'],pc_p:['Un proceso claro, con avances que puedes ver en cada etapa.','A clear process with progress you can see at every stage.'],
+ pl_h:['Elige el punto de partida','Choose your starting point'],pl_p:['Tres formas de empezar. Cada proyecto se ajusta a tu negocio y recibes el precio exacto por WhatsApp.','Three ways to start. Every project fits your business and you get the exact price on WhatsApp.'],
+ qz_h:['Cotiza tu web en un minuto','Quote your website in a minute'],qz_p:['Arma tu proyecto, mira qué plan te conviene y envíanos el resumen por WhatsApp.','Build your project, see which plan fits and send us the summary on WhatsApp.'],
+ qz_1:['¿Qué necesitas?','What do you need?'],qz_2:['¿Cuántas páginas?','How many pages?'],qz_3:['Extras','Extras'],qz_4:['¿Para cuándo?','When do you need it?'],
+ qz_r:['Tu proyecto','Your project'],qz_lo:['simple','simple'],qz_hi:['avanzado','advanced'],qz_rec:['Plan recomendado','Recommended plan'],qz_nm:['Tu nombre','Your name'],qz_send:['Enviar mi cotización','Send my quote'],
+ fq_h:['Preguntas frecuentes','Frequently asked questions'],fq_p:['Todo lo que suelen preguntarnos antes de empezar un proyecto. ¿No encuentras tu duda? Escríbenos desde el formulario.','What people usually ask before starting a project. Can’t find your question? Write to us through the form.'],
+ tk_h:['Míranos en TikTok','Watch us on TikTok'],tk_p:['Webs programándose en tiempo real, antes y después de nuestros proyectos y consejos para tu negocio.','Websites being coded in real time, before-and-afters of our projects and tips for your business.'],tk_b:['Seguir en TikTok','Follow on TikTok'],tk_l:['Cargando videos de TikTok…','Loading TikTok videos…'],
+ rd_h:['Síguenos en redes','Follow us'],rd_p:['Mira nuestros proyectos nuevos, avances en vivo y consejos para tu web.','See our new projects, live progress and tips for your website.'],
+ ct_h:['¿Listo para lanzar tu web?','Ready to launch your website?'],ct_p:['Cuéntanos tu idea y te respondemos con una propuesta.','Tell us your idea and we’ll reply with a proposal.'],ct_n:['Respuesta directa por WhatsApp','Direct reply on WhatsApp'],ct_p2:['Llena el formulario y tu mensaje nos llega al instante a WhatsApp, con tus datos y lo que necesitas.','Fill in the form and your message reaches our WhatsApp instantly, with your details and what you need.'],
+ au_h:['Auditoría gratis de tu web','Free website audit'],au_p:['¿Ya tienes una web? La revisamos y te decimos qué mejorar en diseño, velocidad y Google.','Already have a website? We review it and tell you what to improve in design, speed and Google.'],au_b:['Quiero mi auditoría','Get my audit'],
+ f_n:['Nombre','Name'],f_c:['Teléfono o correo','Phone or email'],f_t:['Tipo de proyecto','Project type'],f_w:['Tu web actual','Your current website'],f_m:['Mensaje','Message'],f_s:['Enviar por WhatsApp','Send via WhatsApp'],f_note:['Al enviar, se abre WhatsApp con tu mensaje listo para llegarnos.','When you send, WhatsApp opens with your message ready.'],
+ o1:['Página web para mi negocio','Website for my business'],o2:['Tienda en línea','Online store'],o3:['Sistema a medida','Custom system'],o4:['Rediseño de mi web','Redesign my website'],o5:['Posicionamiento en Google','Google ranking'],o6:['Auditoría gratis de mi web','Free audit of my website'],
+ ft_l:['De la idea a la web','From idea to website'],
+ ph_f:['Buscar una pregunta…','Search a question…'],ph_m:['Cuéntanos qué necesitas','Tell us what you need'],ph_w:['https://tuweb.com','https://yoursite.com']
+};
+function RENDER_ALL(init){
+ document.documentElement.lang=LANG;
+ document.querySelectorAll('[data-i]').forEach(el=>{const v=I18N[el.dataset.i];if(v)el.innerHTML=L(v[0],v[1])});
+ document.querySelectorAll('[data-ph]').forEach(el=>{const v=I18N[el.dataset.ph];if(v)el.placeholder=L(v[0],v[1])});
+ const lb=document.getElementById('lang');lb.textContent=LANG==='en'?'ES':'EN';lb.setAttribute('aria-label',LANG==='en'?'Ver en español':'View in English');
+ if(init)return;
+ RENDER.forEach(f=>f());
+ window.TAT_rerenderFAQ&&window.TAT_rerenderFAQ();
+ window.TAT_rerenderSoc&&window.TAT_rerenderSoc();
+ document.dispatchEvent(new Event('langchange'));
+}
+document.getElementById('lang').addEventListener('click',()=>{LANG=LANG==='en'?'es':'en';try{localStorage.setItem('tat-lang',LANG)}catch(e){}RENDER_ALL()});
+RENDER_ALL(true);
+
+/* ---- Contadores animados ---- */
+{
+ const run=()=>document.querySelectorAll('.cf b').forEach(b=>{const n=+b.dataset.n,s=b.dataset.s;if(RM){b.textContent=n+s;return}let t0=null;const f=ts=>{t0??=ts;const k=Math.min(1,(ts-t0)/1400),e=1-(1-k)**3;b.textContent=Math.round(n*e)+s;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
+ let seen=false;new IntersectionObserver(([e])=>{if(e.isIntersecting&&!seen){seen=true;run()}},{threshold:.5}).observe(document.getElementById('cifras'));
+}
+
+/* ---- Red de nodos en la portada ---- */
+{
+ const sec=document.getElementById('inicio'),cv=document.createElement('canvas');cv.id='hnet';cv.setAttribute('aria-hidden','true');sec.prepend(cv);
+ const ctx=cv.getContext('2d');let W=0,H=0,P=[],mx=-999,my=-999,on=true,dpr=1;
+ function size(){dpr=Math.min(2,devicePixelRatio||1);W=sec.clientWidth;H=sec.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);const n=Math.round(Math.min(90,W*H/16000));P=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35}))}
+ function frame(){
+  ctx.clearRect(0,0,W,H);
+  for(const p of P){if(!RM){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1}
+   const dx=mx-p.x,dy=my-p.y,d=Math.hypot(dx,dy);if(d<160&&!RM){p.x+=dx*.012;p.y+=dy*.012}}
+  for(let i=0;i<P.length;i++){const a=P[i];
+   for(let j=i+1;j<P.length;j++){const b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<120){ctx.strokeStyle=`rgba(25,211,255,${(1-d/120)*.28})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}
+   const dm=Math.hypot(a.x-mx,a.y-my);if(dm<170){ctx.strokeStyle=`rgba(93,240,43,${(1-dm/170)*.5})`;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(mx,my);ctx.stroke()}
+   ctx.fillStyle=dm<170?'#5df02b':'#19d3ff';ctx.beginPath();ctx.arc(a.x,a.y,1.8,0,7);ctx.fill()}
+  if(on&&!RM)requestAnimationFrame(frame);
+ }
+ size();addEventListener('resize',size);
+ sec.addEventListener('pointermove',e=>{const r=sec.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top},{passive:true});
+ sec.addEventListener('pointerleave',()=>{mx=my=-999});
+ new IntersectionObserver(([e])=>{const was=on;on=e.isIntersecting;if(on&&!was&&!RM)requestAnimationFrame(frame)}).observe(sec);
+ requestAnimationFrame(frame);
+}
+
+/* ---- Cursor con brillo y botones magnéticos ---- */
+if(!RM&&matchMedia('(pointer:fine)').matches){
+ const g=document.createElement('div');g.className='cg';g.setAttribute('aria-hidden','true');document.body.appendChild(g);
+ let x=0,y=0,raf=0;addEventListener('pointermove',e=>{x=e.clientX;y=e.clientY;if(!raf)raf=requestAnimationFrame(()=>{raf=0;g.style.transform=`translate(${x}px,${y}px)`})},{passive:true});
+ document.addEventListener('pointermove',e=>{const b=e.target.closest('.btn');if(!b)return;const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.22}px,${(e.clientY-r.top-r.height/2)*.35}px)`},{passive:true});
+ document.addEventListener('pointerout',e=>{const b=e.target.closest&&e.target.closest('.btn');if(b&&!b.contains(e.relatedTarget))b.style.transform=''});
+}
+
+/* ---- Títulos que se descifran ---- */
+{
+ const CH='01<>/{}#$%&*+=?ABCDEFXYZ';
+ function scramble(el){
+  if(RM||el.dataset.busy)return;const final=el.textContent;el.dataset.busy=1;let f=0;const tot=22;
+  const t=setInterval(()=>{f++;const k=f/tot;el.textContent=[...final].map((c,i)=>c===' '||i<final.length*k?c:CH[(Math.random()*CH.length)|0]).join('');if(f>=tot){clearInterval(t);el.textContent=final;delete el.dataset.busy}},34);
+ }
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){scramble(e.target);io.unobserve(e.target)}}),{threshold:.6});
+ document.querySelectorAll('.hd h2').forEach(h=>io.observe(h));
+}
+
+/* ---- TAT-Bot asistente: chat, reacciones ---- */
+{
+ const chat=document.getElementById('chat'),cmsg=document.getElementById('cmsg'),cq=document.getElementById('cq'),cf=document.getElementById('cform'),ci=document.getElementById('cinp');
+ const bot=document.getElementById('bot'),mbub=document.getElementById('mbub'),mbot=document.getElementById('mbot');
+ const head=document.getElementById('mbtn').querySelector('img').cloneNode(true);document.getElementById('chead').appendChild(head);
+ const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ let lastQ='',greeted=false;
+ const add=(t,who='b')=>{const p=document.createElement('p');p.className=who;p.textContent=t;cmsg.appendChild(p);cmsg.scrollTop=cmsg.scrollHeight;return p};
+ const quick=[['¿Qué servicios tienen?','servicios'],['¿Cuánto cuesta una web?','precio'],['Ver proyectos','proyectos'],['Hablar con una persona','humano']];
+ cq.innerHTML=quick.map(([t,k])=>`<button type="button" data-k="${k}">${t}</button>`).join('');
+ const STOP=new Set('el la los las un una de del que y en mi mis me se por para con es como cual cuanto cuantos hay su sus lo al o a yo tu te hacen hace pueden puedo puede tienen tiene quiero necesito web pagina paginas'.split(' '));
+ function answer(q){
+  const n=norm(q);
+  if(/hola|buenas|saludos/.test(n)&&n.length<20)return 'Hola. Soy TAT-Bot, el asistente de TAT Studio. Pregúntame por servicios, precios, tiempos o proyectos.';
+  if(/servicio|que hacen|ofrecen/.test(n))return 'Hacemos diseño web a medida, sistemas web y paneles, SEO y alta en Google, integración con WhatsApp, seguridad, y dominio y hosting. Te muestro la sección.';
+  if(/proyecto|portafolio|trabajos|clientes/.test(n))return 'Tenemos sitios publicados para FBG Wood Flooring y A&A Wood Flooring, y un sistema de gestión para Teltec Net. Te llevo a verlos.';
+  if(/humano|persona|asesor|whatsapp|contact/.test(n))return 'HUMANO';
+  if(/ingles|idioma|bilingue|espanol/.test(n))return (window.TAT_FAQ||[]).find(f=>/idiomas/.test(f[1]))[2];
+  if(/tiempo|demora|tarda|cuando/.test(n))return (window.TAT_FAQ||[]).find(f=>/tiempo/.test(f[1]))[2];
+  const words=n.split(/[^a-z0-9ñ]+/).filter(w=>w.length>2&&!STOP.has(w));
+  let best=null,score=0;
+  for(const f of window.TAT_FAQ||[]){const t=norm(f[1]+' '+f[2]);const sc=words.reduce((a,w)=>a+(t.includes(w.slice(0,5))?1:0),0)+words.reduce((a,w)=>a+(norm(f[1]).includes(w.slice(0,5))?1:0),0);if(sc>score){score=sc;best=f}}
+  return best&&score>=2?best[2]:'NADA';
+ }
+ const go=id=>setTimeout(()=>document.getElementById(id).scrollIntoView({behavior:RM?'auto':'smooth'}),600);
+ async function reply(q,key){
+  lastQ=q;add(q,'u');const t=add('TAT-Bot está escribiendo…','b tp');await sleep(RM?0:650);t.remove();
+  const a=key==='precio'?answer('cuanto cuesta pagina web'):answer(key||q);
+  if(a==='HUMANO'){add('Te paso con el equipo. Se abrirá WhatsApp con tu consulta lista para enviar.');openWA();return}
+  if(a==='NADA'){add('No tengo esa respuesta guardada. ¿Quieres que la envíe al equipo por WhatsApp? Toca "Hablar con una persona".');return}
+  add(a);
+  if(key==='servicios'||/servicio/.test(norm(q)))go('servicios');
+  if(key==='proyectos'||/proyecto|portafolio/.test(norm(q)))go('proyectos');
+ }
+ function openWA(){const a=document.createElement('a');a.href=`https://wa.me/${WA}?text=${encodeURIComponent('Hola TAT Studio, vengo de su web.'+(lastQ&&!/persona/.test(lastQ)?' Mi consulta: '+lastQ:''))}`;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+ function open(){chat.classList.add('on');mbot.classList.add('on');if(!greeted){greeted=true;add('Hola, soy TAT-Bot. Escanea conmigo tus dudas: servicios, precios, tiempos o proyectos.')}setTimeout(()=>ci.focus(),250)}
+ function close(){chat.classList.remove('on')}
+ window.TAT_openChat=open;
+ document.getElementById('cclose').addEventListener('click',close);
+ addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ cq.addEventListener('click',e=>{const b=e.target.closest('button');if(b)reply(b.textContent,b.dataset.k)});
+ cf.addEventListener('submit',e=>{e.preventDefault();const v=ci.value.trim();if(!v)return;ci.value='';reply(v)});
+ /* abrir el chat desde la mascota */
+ bot.addEventListener('dblclick',open);
+ document.getElementById('mbtn').addEventListener('click',e=>{chat.classList.contains('on')?close():open()});
+ const say=(t,ms=3200)=>{mbub.textContent=t;mbub.classList.add('on');clearTimeout(mbub._t);mbub._t=setTimeout(()=>mbub.classList.remove('on'),ms)};
+ /* escanea los proyectos al pasar el mouse */
+ document.querySelectorAll('.pc').forEach(pc=>pc.addEventListener('pointerenter',()=>{
+  const n=pc.querySelector('h3').textContent;bot.classList.add('scan');setTimeout(()=>bot.classList.remove('scan'),1800);
+  if(mbot.classList.contains('on'))say('Escaneando: '+n+' ✓');
+ }));
+ /* reacciona al formulario */
+ let typed=false;
+ ['fn','fc','fm'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{if(!typed){typed=true;say('Te leo. Cuando termines, envíalo y nos llega a WhatsApp.',4200)}}));
+ document.getElementById('f').addEventListener('submit',()=>say('¡Mensaje listo! Gracias por escribirnos.',4000));
+ /* si el usuario está inactivo, ofrece ayuda */
+ let idle;const reset=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(!chat.classList.contains('on')&&mbot.classList.contains('on'))say('¿Te ayudo? Toca mi cabeza y pregúntame lo que quieras.',5000)},25000)};
+ ['pointermove','scroll','keydown'].forEach(ev=>addEventListener(ev,reset,{passive:true}));reset();
+}
+/* ---- TikTok: perfil insertado con el enlace guardado en el panel ---- */
+window.TAT_setTikTok=url=>{
+ const m=String(url||'').match(/^https:\/\/(?:www\.)?tiktok\.com\/@([A-Za-z0-9._]{2,24})\/?$/);
+ const sec=document.getElementById('tiktok');
+ if(!m||!/^https?:$/.test(location.protocol)){sec.hidden=true;return}
+ const u=m[1],link='https://www.tiktok.com/@'+u;
+ sec.hidden=false;document.getElementById('tkh').textContent='@'+u;document.getElementById('tkbtn').href=link;
+ const box=document.getElementById('tkbox');if(box.dataset.u===u)return;box.dataset.u=u;
+ const load=()=>{box.innerHTML=`<blockquote class="tiktok-embed" cite="${link}" data-unique-id="${u}" data-embed-type="creator" style="max-width:780px;min-width:288px;"><section><a target="_blank" rel="noopener" href="${link}?refer=creator_embed">@${u}</a></section></blockquote>`;
+  const old=document.getElementById('tkjs');if(old)old.remove();const sc=document.createElement('script');sc.id='tkjs';sc.async=true;sc.src='https://www.tiktok.com/embed.js';document.body.appendChild(sc)};
+ const io=new IntersectionObserver(([e])=>{if(e.isIntersecting){io.disconnect();load()}},{rootMargin:'600px 0px'});io.observe(sec);
+};
+
+/* ---- Contenido editable desde el panel (/admin.html) ---- */
+function saveMsg(m){if(!/^https?:$/.test(location.protocol))return;fetch('/api/messages',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(m),keepalive:true}).catch(()=>{})}
+{
+ const okImg=u=>/^(https:\/\/|\/media\/)[^\s"'()<>]+$/.test(u)||/^[\w.-]+\.(webp|png|jpe?g|gif|avif)$/i.test(u);
+ const okLink=u=>/^(https:\/\/[^\s"'<>]+|#[\w-]+)$/.test(u);
+ const B=o=>[o?.es||o?.en||'',o?.en||o?.es||''];
+ function renderExtra(list){
+  const el=document.getElementById('extra');
+  el.innerHTML=(list||[]).filter(s=>s&&s.visible!==false&&(s.titulo?.es||s.titulo?.en)).map((s,i)=>{
+   const img=s.img&&okImg(s.img)?s.img:'';const est=s.estilo==='img-izq'||s.estilo==='centro'?s.estilo:'img-der';
+   const btn=(s.boton?.es||s.boton?.en)&&okLink(s.enlace||'')?`<a class="btn wa" href="${esc(s.enlace)}" ${s.enlace.startsWith('#')?'':'target="_blank" rel="noopener"'}>${esc(L(...B(s.boton)))}</a>`:'';
+   return `<section class="xs ${est} ${img?'':'sin-img'}" id="x-${esc(String(s.id||i).replace(/[^\w-]/g,''))}"><div class="wrap"><div><h2>${esc(L(...B(s.titulo)))}</h2>${s.texto?.es||s.texto?.en?`<p>${esc(L(...B(s.texto)))}</p>`:''}${btn}</div>${img?`<div class="xm"><img src="${esc(img)}" alt="" loading="lazy"></div>`:''}</div></section>`}).join('');
+ }
+ let C=null;
+ function apply(c){
+  C=c;const h=c.hero||{};
+  if(h.lema)I18N.lema=B(h.lema);
+  if(h.t1||h.t2){const a=B(h.t1),b=B(h.t2);I18N.h1=[esc(a[0])+' <em>'+esc(b[0])+'</em>',esc(a[1])+' <em>'+esc(b[1])+'</em>']}
+  if(h.p)I18N.hp=B(h.p);
+  const wa=String(c.contacto?.whatsapp||'').replace(/\D/g,'');if(wa.length>=8){WA=wa;document.getElementById('fab').href='https://wa.me/'+WA}
+  window.TAT_setSocials(c.redes||{},WA);
+  window.TAT_setTikTok(c.redes?.tiktok);
+  if(Array.isArray(c.proyectos)&&c.proyectos.length){proj.length=0;c.proyectos.forEach(p=>proj.push({name:p.name||'',url:okLink(p.url||'')&&!p.url.startsWith('#')?p.url:'',img:okImg(p.img||'')?p.img:'logo.webp',tag:B(p.tag),reto:B(p.reto),sol:B(p.sol),res:B(p.res),tech:String(p.tech||'').split(',').map(t=>t.trim()).filter(Boolean)}))}
+  if(Array.isArray(c.testimonios)){TESTI.length=0;c.testimonios.filter(t=>t&&t.texto&&t.nombre).forEach(t=>TESTI.push({texto:t.texto,nombre:t.nombre,empresa:t.empresa||'',foto:okImg(t.foto||'')?t.foto:''}))}
+  if(Array.isArray(c.faq))window.TAT_setFAQ(c.faq);
+  RENDER_ALL();renderExtra(c.secciones);
+ }
+ document.addEventListener('langchange',()=>{if(C)renderExtra(C.secciones)});
+ if(/^https?:$/.test(location.protocol))fetch('/api/content',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c&&Object.keys(c).length)apply(c)}).catch(()=>{});
+}
+
+/* ---- INTRO ---- */
+const intro=document.getElementById('intro'),codeEl=document.getElementById('code'),pbar=document.getElementById('pbar'),stat=document.getElementById('stat');
+const src=[
+'<c>&lt;!-- TAT Studio · diseño y desarrollo web --&gt;</c>',
+'<t>&lt;!DOCTYPE</t> <a>html</a><t>&gt;</t>',
+'<t>&lt;html</t> <a>lang</a>=<s>"es"</s><t>&gt;</t>',
+'<t>&lt;head&gt;</t>',
+'  <t>&lt;title&gt;</t>TAT Studio<t>&lt;/title&gt;</t>',
+'  <t>&lt;link</t> <a>rel</a>=<s>"stylesheet"</s> <a>href</a>=<s>"estilos.css"</s><t>&gt;</t>',
+'<t>&lt;/head&gt;</t>',
+'<t>&lt;body&gt;</t>',
+'  <t>&lt;header</t> <a>class</a>=<s>"nav"</s><t>&gt;</t>…<t>&lt;/header&gt;</t>',
+'  <t>&lt;section</t> <a>id</a>=<s>"hero"</s><t>&gt;</t>',
+'    <t>&lt;h1&gt;</t>Diseño y desarrollo web<t>&lt;/h1&gt;</t>',
+'  <t>&lt;/section&gt;</t>',
+'  <t>&lt;section</t> <a>id</a>=<s>"proyectos"</s><t>&gt;</t>…<t>&lt;/section&gt;</t>',
+'<t>&lt;/body&gt;</t>',
+'',
+'<c>/* estilos.css */</c>',
+'<a>:root</a> { <k>--azul</k>: <s>#1d5bff</s>; <k>--cian</k>: <s>#19d3ff</s>; <k>--verde</k>: <s>#5df02b</s>; }',
+'<a>.hero</a> { <k>display</k>: grid; <k>min-height</k>: 100vh; }',
+'',
+'<c>// app.js</c>',
+'<k>const</k> estudio = { nombre: <s>"TAT Studio"</s>, servicio: <s>"diseño web"</s> };',
+'<k>await</k> <a>build</a>(estudio); <k>await</k> <a>deploy</a>(<s>"produccion"</s>);'];
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let done=false,timers=[];
+const wait=ms=>new Promise(r=>timers.push(setTimeout(r,ms)));
+function finish(){if(done)return;done=true;timers.forEach(clearTimeout);intro.classList.add('gone');document.body.style.overflow='';document.dispatchEvent(new Event('introdone'));}
+document.getElementById('skip').addEventListener('click',finish);
+async function run(){
+ document.body.style.overflow='hidden';
+ const total=src.reduce((s,l)=>s+l.replace(/<[^>]+>/g,'').length,0);let typed=0;
+ for(const line of src){
+  if(done)return;
+  const div=document.createElement('div');codeEl.appendChild(div);
+  const html=line.replace(/<(\/?)([tasck])>/g,(m,sl,c)=>sl?'</span>':`<span class="${c}">`);
+  // type char by char while keeping tags
+  const parts=html.split(/(<[^>]+>|&[a-z]+;)/).filter(Boolean);let out='';
+  for(const p of parts){
+   if(p[0]==='<'){out+=p;continue}
+   const chars=p[0]==='&'?[p]:[...p];
+   for(const ch of chars){out+=ch;typed++;div.innerHTML=out+'<span class="cur"></span>';if(typed%3===0)await wait(8);}
+  }
+  div.innerHTML=out;pbar.style.width=(typed/total*100)+'%';
+  if(codeEl.scrollHeight>codeEl.clientHeight)codeEl.scrollTop=codeEl.scrollHeight;
+  await wait(60);
+ }
+ stat.textContent='● compilando…';stat.style.color='#ffd76b';await wait(500);
+ stat.textContent='✓ build ok';stat.style.color='';await wait(350);
+ document.getElementById('ide').classList.add('out');
+ const wire=document.getElementById('wire');wire.classList.add('on');
+ for(const i of wire.querySelectorAll('i')){i.classList.add('on');await wait(140);}
+ await wait(450);wire.style.opacity=0;
+ document.getElementById('flash').classList.add('go');document.getElementById('reveal').classList.add('on');
+ await wait(2600);finish();
+}
+if(reduce)finish();else run();
+}
+</script>
+</body>
+</html>
