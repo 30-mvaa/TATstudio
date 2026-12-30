@@ -6,7 +6,7 @@
 <title>TAT Studio — Diseño y desarrollo web</title>
 <meta name="claude:search" content="Sitio web de TAT Studio, estudio de diseño y desarrollo web con el lema De la idea a la web. Al abrir, una intro escribe el código de la página en un editor y la arma hasta revelar el logo de la estrella azul y verde. Su portada simula un laboratorio de desarrollo con código que se escribe solo, ventanas de terminal y TAT-Bot, una mascota robótica que sigue el cursor. Incluye servicios, proyectos, proceso, preguntas frecuentes con buscador y formulario a WhatsApp. Tema oscuro con degradados azul, cian y verde, estilo tecnológico.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Exo+2:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#040a1c;--bg2:#08132e;--ink:#e8f1ff;--mut:#9fb3d6;--blue:#1d5bff;--cyan:#19d3ff;--green:#5df02b;--line:#16285a;--grad:linear-gradient(100deg,#1d5bff,#19d3ff 55%,#5df02b)}
 :root[data-theme=light]{color-scheme:light;--bg:#f4f8ff;--bg2:#e6eefc;--ink:#08132e;--mut:#3e5380;--line:#c9d7f2}
@@ -55,6 +55,8 @@ h1,h2,h3{line-height:1.08;margin:0}
 #reveal.on img{transform:none;opacity:1}
 .rlema{font:700 clamp(22px,3.4vw,36px) "Exo 2",sans-serif;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;transform:translateY(12px);transition:opacity .7s .6s,transform .7s .6s}
 #reveal.on .rlema{opacity:1;transform:none}
+.enter{pointer-events:auto;margin-top:6px;min-height:46px;padding:0 34px;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:#fff;color:#04102a;font:700 13px "Exo 2",sans-serif;letter-spacing:.3em;cursor:pointer;opacity:0;transform:translateY(10px);transition:opacity .6s,transform .6s,box-shadow .3s}
+.enter.on{opacity:1;transform:none}.enter:hover{box-shadow:0 0 30px rgba(25,211,255,.6)}
 #reveal p{margin:0;font:600 15px "JetBrains Mono",monospace;color:#7fe7ff;opacity:0;transition:opacity .6s .8s}
 #reveal.on p{opacity:1}
 .flash{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 120px 80px #19d3ff;opacity:0}
@@ -69,38 +71,95 @@ h1,h2,h3{line-height:1.08;margin:0}
     <div class="prog"><i id="pbar"></i></div>
   </div>
   <div id="build"><div class="wire" id="wire"><i></i><i class="hb"></i><div class="row"><i></i><i></i><i></i></div><i></i></div></div>
-  <div id="reveal"><div class="flash" id="flash"></div><img src="logo.webp" alt="TAT Studio"><div class="rlema">De la idea a la web</div><p>&gt; build completado · sitio listo</p></div>
+  <div id="reveal"><div class="flash" id="flash"></div><img src="logo.webp" alt="TAT Studio"><div class="rlema">De la idea a la web</div><button type="button" id="enter" class="enter" hidden data-i="enter">ENTRAR</button><p>&gt; build completado · sitio listo</p></div>
   <button id="skip" type="button">Saltar intro ›</button>
 </div>
 
 <!-- ============ NAV ============ -->
 <style>
-header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-nav{display:flex;align-items:center;gap:24px;height:68px}
-nav img{height:42px}
-nav .links{display:flex;gap:22px;margin-left:auto}
-nav .links a{text-decoration:none;color:var(--mut);font-weight:600}
-nav .links a:hover{color:var(--ink)}
-.lgb{min-width:48px;min-height:42px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 14px "Exo 2",sans-serif;cursor:pointer}.lgb:hover{border-color:var(--cyan)}
-nav .btn{min-height:42px;padding:0 16px}
-@media(max-width:820px){nav .links{display:none}.lgb{margin-left:auto}}
+header{position:fixed;left:0;right:0;top:0;z-index:20;transition:background .3s,backdrop-filter .3s}
+header.sc{background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;gap:18px;height:72px}
+nav>a img{height:40px}
+nav .links{display:flex;gap:2px;margin:0 auto;padding:4px;border-radius:999px;background:rgba(10,20,50,.55);border:1px solid var(--line);backdrop-filter:blur(10px)}
+nav .links a{text-decoration:none;color:var(--mut);font-weight:600;font-size:14px;padding:7px 14px;border-radius:999px;transition:background .2s,color .2s}
+nav .links a:hover,nav .links a.act{color:#04102a;background:#eaf2ff}
+.lgb{min-width:44px;min-height:40px;border-radius:999px;border:1px solid var(--line);background:rgba(10,20,50,.55);color:var(--ink);font:700 13px "Exo 2",sans-serif;cursor:pointer}.lgb:hover{border-color:var(--cyan)}
+nav .btn{min-height:40px;padding:0 16px;border-radius:999px;font-size:14px}
+nav .btn.talk{background:rgba(10,20,50,.7);border:1px solid var(--line);color:var(--ink)}
+nav .btn.talk::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+@media(max-width:900px){nav .links{display:none}.lgb{margin-left:auto}}
+@media(max-width:520px){nav .btn.talk{display:none}}
 </style>
 <header><nav class="wrap"><a href="#inicio"><img src="logo.webp" alt="TAT Studio"></a>
-<div class="links"><a href="#servicios" data-i="nav_s">Servicios</a><a href="#proyectos" data-i="nav_p">Proyectos</a><a href="#planes" data-i="nav_pl">Planes</a><a href="#faq" data-i="nav_f">FAQ</a><a href="#redes" data-i="nav_r">Redes</a><a href="#contacto" data-i="nav_c">Contacto</a></div>
-<button type="button" class="lgb" id="lang">EN</button><a class="btn wa" href="#cotizador" data-i="nav_q">Cotizar</a></nav></header>
+<div class="links" id="navl"><a href="#inicio" data-i="nav_i">Inicio</a><a href="#apilado" data-i="nav_s">Servicios</a><a href="#proyectos" data-i="nav_p">Proyectos</a><a href="#proceso" data-i="nav_pr">Proceso</a><a href="#planes" data-i="nav_pl">Planes</a><a href="#faq" data-i="nav_f">FAQ</a><a href="#contacto" data-i="nav_c">Contacto</a></div>
+<button type="button" class="lgb" id="lang">EN</button><a class="btn talk" href="#contacto" data-i="nav_q">Habla con nosotros</a></nav></header>
 
-<!-- ============ HERO · laboratorio de desarrollo ============ -->
+<!-- ============ PORTADA CINEMÁTICA · estrella de partículas ============ -->
 <style>
-#inicio{position:relative;overflow:hidden;padding:0;background:radial-gradient(900px 560px at 75% 35%,#1d5bff38,transparent 62%),radial-gradient(520px 380px at 96% 90%,#5df02b24,transparent 60%),var(--bg)}
+#inicio{position:relative;min-height:100svh;padding:0!important;overflow:hidden;display:flex;align-items:flex-end;isolation:isolate}
+#pstar{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hud{position:absolute;left:50%;top:44%;width:min(820px,130vw);aspect-ratio:1;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;opacity:.5}
+.hud circle{fill:none;stroke:rgba(120,170,255,.22)}
+.hud .r1{stroke-dasharray:2 10;animation:spin 60s linear infinite;transform-origin:center}
+.hud .r2{stroke-dasharray:120 40 4 40;animation:spin 90s linear infinite reverse;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.h2c{position:relative;width:100%;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:40px;align-items:end;padding-bottom:clamp(40px,8vh,80px);padding-top:120px}
+.badge{display:inline-flex;align-items:center;gap:10px;padding:6px 14px 6px 8px;border-radius:999px;background:rgba(10,20,50,.6);border:1px solid var(--line);font-size:13px;color:var(--mut);backdrop-filter:blur(8px);margin-bottom:18px}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.badge b{color:var(--ink);padding-right:10px;border-right:1px solid var(--line)}
+#inicio h1{font:500 clamp(34px,5.4vw,72px)/1.02 "Cormorant Garamond",Georgia,serif;text-transform:uppercase;letter-spacing:.01em;margin:0;max-width:15ch}
+#inicio h1 em{display:block;text-transform:none;font-style:italic;font-weight:500;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.h2r p{font:400 clamp(18px,1.5vw,21px)/1.45 "Cormorant Garamond",Georgia,serif;color:#d4e0f7;margin:0 0 16px}
+.h2r .tags{font:600 11.5px "Exo 2",sans-serif;letter-spacing:.08em;color:var(--mut);padding-top:14px;border-top:1px solid var(--line);margin-bottom:22px}
+.cue{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font:600 10px "JetBrains Mono",monospace;letter-spacing:.3em;color:var(--mut);display:grid;justify-items:center;gap:6px}
+.cue::after{content:"";width:1px;height:28px;background:linear-gradient(var(--cyan),transparent);animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.h2in{opacity:0;transform:translateY(30px);transition:opacity 1s,transform 1s cubic-bezier(.2,1,.3,1)}
+.h2in.on{opacity:1;transform:none}
+@media(max-width:860px){.h2c{grid-template-columns:1fr;gap:18px;padding-top:56vh}.hud{top:30%}}
+</style>
+<section id="inicio">
+<canvas id="pstar" aria-hidden="true"></canvas>
+<svg class="hud" viewBox="0 0 800 800" aria-hidden="true"><circle class="r1" cx="400" cy="400" r="380"/><circle class="r2" cx="400" cy="400" r="300"/><circle cx="400" cy="400" r="200" stroke-opacity=".5"/></svg>
+<div class="wrap h2c">
+ <div class="h2in">
+  <span class="badge"><i></i><b>TAT Studio</b><span data-i="lema">De la idea a la web</span></span>
+  <h1 data-i="h1">Tu próxima web, <em>programada en tiempo real</em></h1>
+ </div>
+ <div class="h2r h2in" style="transition-delay:.25s">
+  <p data-i="hp">En nuestro laboratorio diseñamos, programamos y publicamos sitios y sistemas a la medida: rápidos, bilingües y listos para Google.</p>
+  <div class="tags" data-i="h2tags">ESTRATEGIA · DISEÑO · DESARROLLO</div>
+  <a class="btn wa" href="#cotizador" data-i="cta1">Cotiza por WhatsApp</a>
+ </div>
+</div>
+<div class="cue" aria-hidden="true">SCROLL</div>
+</section>
+
+<!-- ============ FRANJA DE SERVICIOS EN MOVIMIENTO ============ -->
+<style>
+.mq{overflow:hidden;padding:26px 0;border-block:1px solid var(--line);background:linear-gradient(90deg,rgba(29,91,255,.06),transparent 30%,transparent 70%,rgba(93,240,43,.05))}
+.mq .tr{display:flex;width:max-content;gap:0;animation:mq 38s linear infinite;will-change:transform}
+.mq:hover .tr{animation-play-state:paused}
+.mq span{display:inline-flex;align-items:center;gap:28px;padding-right:28px;white-space:nowrap;font:600 clamp(22px,2.6vw,34px) "Exo 2",sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.mq span:nth-child(even){font:italic 500 clamp(26px,3vw,40px) "Cormorant Garamond",serif;text-transform:none;color:#9fc0ff}
+.mq span::after{content:"✦";font-style:normal;font-size:.6em;color:var(--cyan)}
+@keyframes mq{to{transform:translateX(-50%)}}
+</style>
+<div class="mq" aria-label="Servicios"><div class="tr" id="mqt"></div></div>
+
+<!-- ============ LABORATORIO (código en vivo + TAT-Bot) ============ -->
+<style>
+#laboratorio{position:relative;overflow:hidden;padding:0;background:radial-gradient(900px 560px at 75% 35%,#1d5bff38,transparent 62%),radial-gradient(520px 380px at 96% 90%,#5df02b24,transparent 60%),var(--bg)}
 #hnet{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .cg{position:fixed;left:0;top:0;width:440px;height:440px;margin:-220px 0 0 -220px;border-radius:50%;background:radial-gradient(#19d3ff1f,transparent 65%);pointer-events:none;z-index:1;mix-blend-mode:screen}
-#inicio::before{content:"";position:absolute;left:-20%;right:-20%;bottom:-10%;height:70%;background-image:linear-gradient(#1d5bff55 1px,transparent 1px),linear-gradient(90deg,#1d5bff55 1px,transparent 1px);background-size:56px 56px;transform:perspective(600px) rotateX(62deg);transform-origin:bottom;mask:linear-gradient(transparent,#000 70%);opacity:.45;animation:floor 6s linear infinite}
+#laboratorio::before{content:"";position:absolute;left:-20%;right:-20%;bottom:-10%;height:70%;background-image:linear-gradient(#1d5bff55 1px,transparent 1px),linear-gradient(90deg,#1d5bff55 1px,transparent 1px);background-size:56px 56px;transform:perspective(600px) rotateX(62deg);transform-origin:bottom;mask:linear-gradient(transparent,#000 70%);opacity:.45;animation:floor 6s linear infinite}
 @keyframes floor{to{background-position:0 56px}}
 .hero{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:36px;align-items:center;min-height:calc(100vh - 68px);padding:48px 20px 56px}
 .hlogo{display:block;width:min(400px,82%);margin-bottom:26px;filter:drop-shadow(0 0 28px #19d3ff55)}
 .hlogo{margin-bottom:10px!important}
 .lema{display:inline-block;font-size:clamp(20px,2.2vw,26px);font-weight:700;margin:0 0 22px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px #19d3ff55)}
-.hero h1{font-size:clamp(36px,5.2vw,60px);font-weight:800}
+.labh{font-size:clamp(34px,4.6vw,56px);font-weight:800;line-height:1.05;margin:0}.labh em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{font-size:18px;color:var(--mut);max-width:32em;margin:20px 0 28px}
 .cta{display:flex;flex-wrap:wrap;gap:14px}
@@ -184,12 +243,11 @@ nav .btn{min-height:42px;padding:0 16px}
 @media(max-width:960px){.hero{grid-template-columns:1fr;min-height:0;padding-top:36px}.stage{height:500px}#ed{width:90%}#bp{display:none}#tm{width:66%}#bot{width:40%}}
 @media(max-width:520px){.stage{height:450px}#ed{height:300px;width:100%}#tm{width:78%;bottom:6px}#tm .tl{min-height:110px;font-size:11.5px}#bot{width:46%;right:-10px}.bub{right:0;font-size:13px;max-width:180px}.mbot .bub{max-width:170px}}
 </style>
-<section id="inicio"><div class="wrap hero">
+<section id="laboratorio"><div class="wrap hero">
 <div class="rv">
-<img class="hlogo" src="logo.webp" alt="TAT Studio">
-<div class="lema" data-i="lema">De la idea a la web</div>
-<h1 data-i="h1">Tu próxima web, <em>programada en tiempo real</em></h1>
-<p data-i="hp">En nuestro laboratorio diseñamos, programamos y publicamos sitios y sistemas a la medida: rápidos, bilingües y listos para Google.</p>
+<div class="lema" data-i="lab_k">El laboratorio</div>
+<h2 class="labh" data-i="lab_h">Así se ve una web <em>programándose</em></h2>
+<p data-i="lab_p">En nuestro laboratorio diseñamos, programamos y publicamos sitios y sistemas a la medida: rápidos, bilingües y listos para Google.</p>
 <div class="cta"><a class="btn wa" href="#cotizador" data-i="cta1">Cotiza por WhatsApp</a><a class="btn ghost" href="#proyectos" data-i="cta2">Ver proyectos</a></div>
 <div class="chips"><span data-i="ch1">Diseño a medida</span><span data-i="ch2">Sistemas web</span><span data-i="ch3">SEO y Google</span></div>
 </div>
@@ -220,6 +278,51 @@ nav .btn{min-height:42px;padding:0 16px}
 </style>
 <section id="cifras" aria-label="Cifras"><div class="wrap"><div class="cf" id="cf"></div></div></section>
 
+<!-- ============ SERVICIOS APILADOS · cada uno con su animación ============ -->
+<style>
+#apilado{position:relative;padding:110px 0 60px}
+#apilado .waves{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55}
+#apilado .waves path{fill:none;stroke-width:1.2}
+.sth{font:500 clamp(40px,7vw,96px)/1 "Cormorant Garamond",serif;text-transform:uppercase;text-align:center;margin:0 0 56px;letter-spacing:.04em}
+.sth em{font-style:italic;text-transform:none;color:#9fc0ff}
+.stk{position:relative;display:grid;gap:28px}
+.sk{position:sticky;top:calc(96px + var(--i)*14px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding:clamp(18px,2.4vw,30px);border-radius:26px;background:rgba(6,12,32,.86);border:1px solid var(--line);box-shadow:0 -20px 60px rgba(0,0,0,.45);backdrop-filter:blur(16px);transform-origin:center top;min-height:min(520px,70vh)}
+.skv{position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:#02050f;border:1px solid rgba(130,170,255,.12)}
+.skv canvas{position:absolute;inset:0;width:100%;height:100%}
+.skt .n{font:600 13px "JetBrains Mono",monospace;color:var(--cyan)}
+.skt h3{font:700 clamp(26px,3vw,40px)/1.05 "Exo 2",sans-serif;text-transform:uppercase;margin:10px 0 14px;letter-spacing:.01em}
+.skt p{color:var(--mut);font-size:17px;margin:0 0 18px}
+.skt ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.skt li{display:flex;gap:10px;align-items:center;font-size:15.5px}
+.skt li::before{content:"✦";color:var(--cyan);font-size:12px}
+/* visual 1: ventanas en perspectiva */
+.v-win{position:absolute;inset:0;perspective:900px;display:grid;place-items:center}
+.v-win .stage{position:relative;width:62%;aspect-ratio:16/10;transform-style:preserve-3d;animation:winr 9s ease-in-out infinite alternate}
+.v-win .w{position:absolute;inset:0;border-radius:10px;border:1px solid rgba(160,200,255,.35);background:linear-gradient(160deg,rgba(29,91,255,.28),rgba(2,6,20,.85));box-shadow:0 20px 50px #000a}
+.v-win .w::before{content:"";position:absolute;left:0;right:0;top:0;height:14%;border-bottom:1px solid rgba(160,200,255,.25);background:rgba(255,255,255,.04)}
+.v-win .w::after{content:"";position:absolute;left:10%;top:26%;width:46%;height:10%;border-radius:4px;background:linear-gradient(90deg,#19d3ff,#5df02b);box-shadow:0 16px 0 -2px rgba(255,255,255,.18),0 34px 0 -2px rgba(255,255,255,.12),0 52px 0 -2px rgba(255,255,255,.08)}
+.v-win .w:nth-child(1){transform:translateZ(-120px) translate(-26%,-18%)}
+.v-win .w:nth-child(2){transform:translateZ(-60px) translate(14%,-8%)}
+.v-win .w:nth-child(3){transform:translateZ(20px) translate(-6%,10%)}
+@keyframes winr{from{transform:rotateY(-24deg) rotateX(12deg)}to{transform:rotateY(18deg) rotateX(4deg)}}
+/* visual 5: órbitas */
+.v-orb{position:absolute;inset:0;display:grid;place-items:center}
+.v-orb i{position:absolute;border-radius:50%;border:1px solid rgba(120,180,255,.35);animation:spin 14s linear infinite}
+.v-orb i::after{content:"";position:absolute;top:-5px;left:50%;width:10px;height:10px;border-radius:50%;background:var(--c,#19d3ff);box-shadow:0 0 18px var(--c,#19d3ff)}
+.v-orb i:nth-child(1){width:30%;aspect-ratio:1;--c:#5df02b;animation-duration:6s}
+.v-orb i:nth-child(2){width:50%;aspect-ratio:1;animation-duration:10s;animation-direction:reverse}
+.v-orb i:nth-child(3){width:70%;aspect-ratio:1;--c:#1d5bff;animation-duration:16s}
+.v-orb b{width:14%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff,#19d3ff 40%,transparent 70%);filter:blur(1px)}
+.sk.idle .v-win .stage,.sk.idle .v-orb i{animation-play-state:paused}
+@media(max-width:860px){.sk{grid-template-columns:1fr;position:relative;top:auto;min-height:0}.sth{margin-bottom:36px}}
+</style>
+<section id="apilado"><svg class="waves" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wg" x1="0" x2="1"><stop stop-color="#1d5bff" stop-opacity="0"/><stop offset=".5" stop-color="#19d3ff" stop-opacity=".6"/><stop offset="1" stop-color="#5df02b" stop-opacity="0"/></linearGradient></defs><g id="wv"></g></svg>
+<div class="wrap">
+<h2 class="sth"><span data-i="sk_h1">Servicios</span> <em data-i="sk_h2">con movimiento</em></h2>
+<div class="stk" id="stk"></div>
+</div>
+</section>
+
 <!-- ============ SERVICIOS ============ -->
 <style>
 section{padding:96px 0}
@@ -238,6 +341,19 @@ section{padding:96px 0}
 <div class="hd"><h2 data-i="sv_h">Todo lo que tu web necesita, en un solo estudio</h2><p data-i="sv_p">Desde el diseño hasta el dominio, el posicionamiento y el soporte después de publicar.</p></div>
 <div class="svc" id="svc"></div>
 </div></section>
+
+<!-- ============ LOGO EN PARTÍCULAS (se arma y se transforma con el scroll) ============ -->
+<style>
+#morfo{position:relative;height:260vh;padding:0!important}
+#morfo .pin{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;place-items:center}
+#mcv{position:absolute;inset:0;width:100%;height:100%}
+.mtx{position:absolute;left:0;right:0;bottom:12vh;text-align:center;pointer-events:none}
+.mtx p{margin:0;font:400 clamp(26px,3.6vw,48px)/1.15 "Cormorant Garamond",serif}
+.mtx p em{font-style:italic;color:#9fc0ff}
+.mtx small{display:block;margin-top:10px;font:600 11px "JetBrains Mono",monospace;letter-spacing:.25em;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){#morfo{height:auto}#morfo .pin{position:relative;height:80vh}}
+</style>
+<section id="morfo" aria-label="Logo de TAT Studio en partículas"><div class="pin"><canvas id="mcv" aria-hidden="true"></canvas><div class="mtx"><p data-i="mo_p">Nuestro logo <em>se arma contigo.</em></p><small data-i="mo_s">MUEVE EL CURSOR · SIGUE BAJANDO</small></div></div></section>
 
 <!-- ============ PROYECTOS ============ -->
 <style>
@@ -353,7 +469,7 @@ section{padding:96px 0}
 <div class="tst" id="tst"></div>
 </div></section>
 
-<!-- ============ PROCESO ============ -->
+<!-- ============ PROCESO (lista base) ============ -->
 <style>
 #proceso{background:var(--bg2)}
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;position:relative}
@@ -364,10 +480,36 @@ section{padding:96px 0}
 @media(max-width:820px){.steps{grid-template-columns:1fr 1fr}.steps::before{display:none}}
 @media(max-width:480px){.steps{grid-template-columns:1fr}}
 </style>
-<section id="proceso"><div class="wrap">
-<div class="hd"><h2 data-i="pc_h">Así trabajamos tu proyecto</h2><p data-i="pc_p">Un proceso claro, con avances que puedes ver en cada etapa.</p></div>
-<div class="steps" id="steps"></div>
-</div></section>
+<!-- ============ PROCESO · figuras que se transforman en cada paso ============ -->
+<style>
+#proceso{position:relative;height:420vh;padding:0!important}
+#proceso .pin{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;padding:96px 0 28px}
+.pch{text-align:center;font:400 clamp(28px,3.4vw,46px)/1.1 "Cormorant Garamond",serif;margin:0}
+.pch em{font-style:italic;color:#9fc0ff}
+.pgl{display:grid;place-items:center;min-height:0}
+.pgl svg{width:min(46vh,360px);height:auto;overflow:visible;filter:drop-shadow(0 0 30px rgba(25,211,255,.25))}
+.pgl rect{fill:#f1f6ff}
+.pft{display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.pft b{display:block;font:700 clamp(18px,2vw,24px) "Exo 2",sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.pft p{margin:6px 0 0;color:var(--mut);max-width:38ch}
+.pct{font:600 12px "JetBrains Mono",monospace;color:var(--mut);white-space:nowrap}
+.pdots{position:absolute;right:clamp(14px,3vw,40px);top:50%;transform:translateY(-50%);display:grid;gap:12px}
+.pdots i{width:8px;height:8px;border-radius:50%;background:rgba(160,190,255,.3);transition:background .3s,transform .3s}
+.pdots i.on{background:#fff;transform:scale(1.4)}
+@media(max-width:600px){.pft{padding-right:84px}}
+.pbar{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--grad)}
+#steps{display:none}
+@media (prefers-reduced-motion:reduce){#proceso{height:auto;padding:96px 0!important}#proceso .pin{display:none}#steps{display:grid}}
+</style>
+<section id="proceso"><div class="pin">
+ <div class="wrap"><h2 class="pch" data-i="pc_h2">De la idea <em>al lanzamiento</em></h2></div>
+ <div class="pgl"><svg viewBox="0 0 240 240" id="pglyph" aria-hidden="true"><rect/><rect/><rect/><rect/><rect/></svg></div>
+ <div class="wrap pft"><div aria-live="polite"><b id="pname"></b><p id="pdesc"></p></div><span class="pct" id="pct">01 / 04</span></div>
+ <div class="pdots" id="pdots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+ <div class="pbar" id="pbar2"></div>
+</div>
+<div class="wrap"><div class="steps" id="steps"></div></div>
+</section>
 
 <!-- ============ PLANES ============ -->
 <style>
@@ -577,15 +719,22 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--cyan);border-col
 textarea{min-height:100px;resize:vertical}
 form .btn{justify-content:center}
 .note{font-size:13px;color:var(--mut);margin:0}
+#contacto{position:relative;overflow:hidden;padding-top:0!important}
+.bigw{position:relative;height:clamp(140px,22vw,330px);margin-bottom:30px}
+.bign{position:absolute;left:50%;top:0;transform:translateX(-50%);white-space:nowrap;font:600 clamp(90px,19vw,300px)/1 "Cormorant Garamond",serif;letter-spacing:-.01em;background:linear-gradient(180deg,#5b8cff 0%,rgba(29,91,255,.55) 45%,rgba(3,8,23,0) 95%);-webkit-background-clip:text;background-clip:text;color:transparent;pointer-events:none;user-select:none}
+.cpills{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+.cpills a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:rgba(10,20,50,.6);text-decoration:none;font:700 12px "Exo 2",sans-serif;letter-spacing:.16em}
+.cpills a:hover{border-color:var(--cyan)}
 .aud{margin-top:24px;padding:22px;border-radius:16px;border:1px dashed var(--cyan);background:#19d3ff0d;display:grid;gap:10px;justify-items:start}
 .aud b{font-size:21px}.aud p{margin:0}
 @media(max-width:860px){.ct{grid-template-columns:1fr}}
 </style>
-<section id="contacto"><div class="wrap ct">
+<section id="contacto"><div class="bigw" aria-hidden="true"><div class="bign" id="bign">TAT STUDIO</div></div><div class="wrap ct">
 <div>
 <h2 data-i="ct_h">¿Listo para lanzar tu web?</h2>
 <p style="font-size:18px" data-i="ct_p">Cuéntanos tu idea y te respondemos con una propuesta.</p>
 <div class="num" data-i="ct_n">Respuesta directa por WhatsApp</div>
+<div class="cpills"><a class="js-wa" id="cpwa" href="https://wa.me/593998662662" target="_blank" rel="noopener">WHATSAPP</a><a id="cpig" href="#redes" target="_blank" rel="noopener">INSTAGRAM</a></div>
 <p data-i="ct_p2">Llena el formulario y tu mensaje nos llega al instante a WhatsApp, con tus datos y lo que necesitas.</p>
 <div class="aud"><b data-i="au_h">Auditoría gratis de tu web</b><p data-i="au_p">¿Ya tienes una web? La revisamos y te decimos qué mejorar en diseño, velocidad y Google.</p><button type="button" class="btn ghost" id="aud" data-i="au_b">Quiero mi auditoría</button></div>
 </div>
@@ -604,12 +753,13 @@ form .btn{justify-content:center}
 <style>
 footer{border-top:1px solid var(--line);padding:36px 0;background:var(--bg)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
-footer img{height:46px}footer p{margin:0;color:var(--mut);font-size:14px}
+footer img{height:46px}
+.fiso{display:flex;align-items:center;gap:14px;flex:1 1 100%;max-width:520px}.fiso canvas{width:96px;height:96px;flex:none}.fiso p{margin:0;font:italic 400 19px/1.35 "Cormorant Garamond",serif;color:#c8d6f2}footer p{margin:0;color:var(--mut);font-size:14px}
 .fab{position:fixed;right:18px;bottom:18px;z-index:30;width:60px;height:60px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 10px 30px #0008;animation:pu 2.4s infinite}
 .fab svg{width:32px;height:32px}
 @keyframes pu{0%{box-shadow:0 0 0 0 #25d36699}70%{box-shadow:0 0 0 18px #25d36600}}
 </style>
-<footer><div class="wrap"><img src="logo.webp" alt="TAT Studio"><div class="fsoc" id="fsoc"></div><p>© <span id="yr"></span> TAT Studio · <span data-i="ft_l">De la idea a la web</span></p></div></footer>
+<footer><div class="wrap fgrid"><div class="fiso"><canvas id="fstar" aria-hidden="true"></canvas><p data-i="ft_t">Diseñamos y programamos webs para marcas que quieren ser recordadas.</p></div><img src="logo.webp" alt="TAT Studio"><div class="fsoc" id="fsoc"></div><p>© <span id="yr"></span> TAT Studio · <span data-i="ft_l">De la idea a la web</span></p></div></footer>
 <a class="fab js-wa" id="fab" href="https://wa.me/593998662662" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 32 32" fill="#fff"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9s1.2 3.3 1.4 3.6c.2.2 2.4 3.7 5.9 5.2 2.2.9 3 1 4.1.8.7-.1 1.9-.8 2.2-1.6.3-.8.3-1.4.2-1.6-.1-.1-.3-.2-.6-.3z"/></svg></a>
 
 <!-- ============ FONDO GLOBAL Y TARJETAS DE VIDRIO ============ -->
@@ -629,7 +779,7 @@ body{background:#030817}
 .bgfx .vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55))}
 #inicio,#cifras,#servicios,#proyectos,#boceto,#testimonios,#proceso,#planes,#cotizador,#faq,#redes,#contacto,footer{background:transparent!important}
 #redes::after{display:none}
-#inicio::before{opacity:.22}
+#laboratorio::before{opacity:.22}
 #cifras{border-block:1px solid var(--line);background:linear-gradient(90deg,transparent,rgba(29,91,255,.08),transparent)!important}
 section+section{border-top:1px solid transparent;border-image:linear-gradient(90deg,transparent,rgba(120,170,255,.18),transparent) 1}
 #cifras,#cifras+section{border-image:none;border-top:0}
@@ -643,6 +793,7 @@ footer{border-top:1px solid var(--line)}
 </style>
 <div class="bgfx" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i><span class="dots"></span><span class="noise"></span><span class="vig"></span></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script>
 {
 let WA='593998662662';
@@ -797,6 +948,179 @@ document.getElementById('f').addEventListener('submit',e=>{
  const a=document.createElement('a');a.href=`https://wa.me/${WA}?text=${encodeURIComponent(txt)}`;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
 });
 
+/* =====================================================================
+   EXPERIENCIA CINEMÁTICA TAT STUDIO
+   Partículas de la estrella, franja, servicios apilados, logo que se
+   transforma, proceso con figuras y nombre gigante en contacto.
+   ===================================================================== */
+
+/* ---- Motor de partículas a partir de la estrella del logo ---- */
+const PSTAR=(()=>{
+ let pts=null;const wait=[];
+ const img=new Image();img.src='star.webp';
+ img.onload=()=>{
+  const S=220,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+  const r=Math.min(S/img.width,S/img.height);x.drawImage(img,(S-img.width*r)/2,(S-img.height*r)/2,img.width*r,img.height*r);
+  const d=x.getImageData(0,0,S,S).data,out=[];
+  for(let j=0;j<S;j+=1)for(let i=0;i<S;i+=1){const k=(j*S+i)*4;if(d[k+3]>140){const lum=(d[k]+d[k+1]+d[k+2])/765;out.push([(i/S-.5)*2,(j/S-.5)*2,lum])}}
+  pts=out;wait.splice(0).forEach(f=>f(pts));
+ };
+ const ready=f=>pts?f(pts):wait.push(f);
+ function make(cv,opt){
+  const ctx=cv.getContext('2d');const o=Object.assign({count:2400,scale:.36,cy:.44,mouse:true,spin:.25},opt);
+  let W=0,H=0,dpr=1,P=[],mx=-9999,my=-9999,s=1,sT=o.start??1,t=0,on=true,run=false,rot=0,ext=0;
+  function size(){dpr=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+  ready(src=>{
+   const n=Math.min(o.count,src.length);
+   for(let i=0;i<n;i++){const p=src[(Math.random()*src.length)|0];const th=Math.random()*6.283,ph=Math.acos(2*Math.random()-1),rr=1.6+Math.random()*1.8;
+    P.push({x:p[0]+(Math.random()-.5)*.012,y:p[1]+(Math.random()-.5)*.012,z:(p[2]-.5)*.35+(Math.random()-.5)*.06,sx:rr*Math.sin(ph)*Math.cos(th),sy:rr*Math.sin(ph)*Math.sin(th),sz:rr*Math.cos(ph),ox:0,oy:0,ph:Math.random()*6.283,h:(p[0]+1)/2})}
+   size();start();
+  });
+  function frame(){
+   if(!on||!P.length){run=false;return}
+   t+=.016;s+=(sT-s)*.075;
+   const sc=Math.min(W,H*1.25)*o.scale,cx=W/2,cy=H*o.cy;
+   rot=Math.sin(t*o.spin)*.38+(mx>-999?((mx/W)-.5)*.9:0)+ext;
+   const cr=Math.cos(rot),sr=Math.sin(rot);
+   ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';
+   for(const p of P){
+    const e=s*s*(3-2*s);
+    const wob=RM?0:Math.sin(t*1.3+p.ph)*.008;
+    let x=p.x+(p.sx-p.x)*e+wob,y=p.y+(p.sy-p.y)*e+wob,z=p.z+(p.sz-p.z)*e;
+    const X=x*cr-z*sr,Z=x*sr+z*cr,f=2.6/(2.6+Z);
+    let px=cx+X*sc*f,py=cy+y*sc*f;
+    if(o.mouse&&mx>-999){const dx=px-mx,dy=py-my,d2=dx*dx+dy*dy;if(d2<12000){const k=(1-d2/12000)*22;p.ox+=(dx/Math.sqrt(d2+1))*k*.12;p.oy+=(dy/Math.sqrt(d2+1))*k*.12}}
+    p.ox*=.9;p.oy*=.9;px+=p.ox;py+=p.oy;
+    const a=Math.max(.15,Math.min(1,(1.4-Z)*.7));
+    const g=p.h;ctx.fillStyle=g<.55?`rgba(${40+g*60|0},${110+g*180|0},255,${a})`:`rgba(${90+(g-.55)*200|0},${230},${120-(g-.55)*160|0},${a})`;
+    const r=f*(1.1+(1-e)*.4);ctx.fillRect(px,py,r,r);
+   }
+   ctx.globalCompositeOperation='source-over';
+   requestAnimationFrame(frame);
+  }
+  function start(){if(!run&&on&&P.length){run=true;requestAnimationFrame(frame)}}
+  addEventListener('resize',size);
+  if(o.mouse){cv.parentElement.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top},{passive:true});cv.parentElement.addEventListener('pointerleave',()=>{mx=my=-9999})}
+  new IntersectionObserver(([e])=>{on=e.isIntersecting;start()}).observe(cv);
+  return{set:v=>{sT=v},now:v=>{s=sT=v},spin:v=>{ext=v}};
+ }
+ return{make};
+})();
+
+/* ---- Portada: la estrella se arma al entrar ---- */
+{
+ const hero=PSTAR.make(document.getElementById('pstar'),{count:matchMedia('(max-width:700px)').matches?1300:2600,scale:matchMedia('(max-width:860px)').matches?.42:.34,cy:matchMedia('(max-width:860px)').matches?.3:.42,start:1});
+ const show=()=>{hero.set(0);document.querySelectorAll('.h2in').forEach(e=>e.classList.add('on'))};
+ if(RM){hero.now(0);document.querySelectorAll('.h2in').forEach(e=>e.classList.add('on'))}
+ else document.addEventListener('introdone',()=>setTimeout(show,150),{once:true});
+}
+
+/* ---- Franja de servicios ---- */
+const MQ=[['Sitios web corporativos','Corporate websites'],['Landing pages','Landing pages'],['Sistemas a medida','Custom systems'],['SEO y rendimiento','SEO and performance'],['Mantenimiento y soporte','Maintenance and support'],['Webs bilingües','Bilingual websites']];
+RENDER.push(()=>{const h=MQ.map(m=>`<span>${L(...m)}</span>`).join('');document.getElementById('mqt').innerHTML=h+h});
+
+/* ---- Servicios apilados ---- */
+const STACK=[
+ {v:'win',t:['Sitios web corporativos','Corporate websites'],d:['Tu empresa explicada en minutos: quiénes son, qué hacen y por qué elegirlos, con un diseño que se queda en la memoria.','Your company explained in minutes: who you are, what you do and why choose you, with a design people remember.'],li:[['Varias páginas y secciones','Multiple pages and sections'],['Español e inglés','Spanish and English'],['Galería de fotos y videos','Photo and video gallery']]},
+ {v:'beam',t:['Landing pages','Landing pages'],d:['Una sola página con un solo objetivo: que el visitante te escriba. Quitamos todo lo que distrae.','One page with one goal: getting the visitor to contact you. We remove everything that distracts.'],li:[['Botón y formulario a WhatsApp','WhatsApp button and form'],['Carga rápida en celular','Fast loading on phones'],['Lista para campañas','Ready for ad campaigns']]},
+ {v:'knot',t:['Sistemas a medida','Custom systems'],d:['Paneles y herramientas para tu día a día: clientes, cobros, presupuestos en PDF y lo que tu negocio necesite.','Panels and tools for your daily work: clients, billing, PDF estimates and whatever your business needs.'],li:[['Base de datos segura','Secure database'],['Accesos con código o Face ID','Code or Face ID login'],['Importar y exportar datos','Data import and export']]},
+ {v:'seo',t:['SEO y rendimiento','SEO and performance'],d:['De nada sirve una web lenta o invisible. La dejamos rápida y preparada para que Google te encuentre.','A slow or invisible site is useless. We make it fast and ready for Google to find you.'],li:[['Search Console y sitemap','Search Console and sitemap'],['Datos estructurados','Structured data'],['Google Business y Bing','Google Business and Bing']]},
+ {v:'orb',t:['Mantenimiento y soporte','Maintenance and support'],d:['Tu web no se queda sola después de publicar: actualizamos textos, fotos y funciones cuando lo necesites.','Your site isn’t left alone after launch: we update text, photos and features whenever you need.'],li:[['Panel para editar tú mismo','A panel to edit it yourself'],['Copias de seguridad','Backups'],['Cambios por WhatsApp','Changes via WhatsApp']]}];
+const VIS={win:'<div class="v-win"><div class="stage"><div class="w"></div><div class="w"></div><div class="w"></div></div></div>',orb:'<div class="v-orb"><i></i><i></i><i></i><b></b></div>',beam:'<canvas data-v="beam"></canvas>',knot:'<canvas data-v="knot"></canvas>',seo:'<canvas data-v="seo"></canvas>'};
+RENDER.push(()=>{
+ document.getElementById('stk').innerHTML=STACK.map((s,i)=>`<article class="sk idle" style="--i:${i}"><div class="skv">${VIS[s.v]}</div><div class="skt"><span class="n">${String(i+1).padStart(2,'0')}</span><h3>${L(...s.t)}</h3><p>${L(...s.d)}</p><ul>${s.li.map(x=>`<li>${L(...x)}</li>`).join('')}</ul></div></article>`).join('');
+ document.querySelectorAll('.sk canvas').forEach(startVis);
+ document.querySelectorAll('.sk').forEach(sk=>skIO.observe(sk));
+});
+const skIO=new IntersectionObserver(es=>es.forEach(e=>{e.target.classList.toggle('idle',!e.isIntersecting);const c=e.target.querySelector('canvas');if(c)c._on=e.isIntersecting}),{threshold:.15});
+function startVis(cv){
+ const ctx=cv.getContext('2d');let W,H,t=0;cv._on=false;
+ const fit=()=>{const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)};fit();addEventListener('resize',fit);
+ const v=cv.dataset.v;
+ /* SEO: mosaico de caracteres con una lupa que revela una gráfica que sube */
+ const CH='01<>/{}[]#$%=+*;:'.split('');let grid=null,cell=12;
+ const draw={
+  beam(){ctx.fillStyle='rgba(2,5,15,.22)';ctx.fillRect(0,0,W,H);
+   const cx=W/2+Math.cos(t*.9)*W*.28,cy=H/2+Math.sin(t*1.3)*H*.26;
+   ctx.globalCompositeOperation='lighter';
+   const g=ctx.createRadialGradient(cx,cy,0,cx,cy,60);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.2,'rgba(80,170,255,.6)');g.addColorStop(1,'rgba(29,91,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,60,0,7);ctx.fill();
+   ctx.strokeStyle='rgba(140,210,255,.8)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(cx-90,cy);ctx.lineTo(cx+90,cy);ctx.moveTo(cx,cy-90);ctx.lineTo(cx,cy+90);ctx.stroke();
+   ctx.globalCompositeOperation='source-over'},
+  knot(){ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';
+   for(let k=0;k<3;k++){ctx.beginPath();for(let i=0;i<=260;i++){const u=i/260*Math.PI*2,p=2,q=3,r=.42+.16*Math.cos(q*u+k*.25);let x=r*Math.cos(p*u),y=r*Math.sin(p*u),z=.16*Math.sin(q*u);const a=t*.5,X=x*Math.cos(a)-z*Math.sin(a),Z=x*Math.sin(a)+z*Math.cos(a),f=1.8/(1.8+Z);const px=W/2+X*Math.min(W,H)*.9*f,py=H/2+y*Math.min(W,H)*.9*f;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}
+    ctx.strokeStyle=['rgba(29,91,255,.7)','rgba(25,211,255,.6)','rgba(93,240,43,.45)'][k];ctx.lineWidth=2.2-k*.5;ctx.stroke()}
+   ctx.globalCompositeOperation='source-over'},
+  seo(){
+   if(!grid){cell=W<420?10:12;grid=[];for(let y=0;y<H/cell;y++)for(let x=0;x<W/cell;x++)grid.push([x,y,CH[(Math.random()*CH.length)|0]])}
+   ctx.fillStyle='#0a0f1c';ctx.fillRect(0,0,W,H);ctx.font=`${cell-2}px "JetBrains Mono",monospace`;ctx.textBaseline='top';
+   const lx=W*(.5+Math.cos(t*.6)*.3),ly=H*(.5+Math.sin(t*.9)*.25),R=Math.min(W,H)*.22;
+   const chart=x=>H*.78-(x/W)*H*.55-Math.sin(x/W*9)*H*.05;
+   for(const g of grid){const px=g[0]*cell,py=g[1]*cell,d=Math.hypot(px-lx,py-ly),inL=d<R;
+    if(Math.random()<.004)g[2]=CH[(Math.random()*CH.length)|0];
+    const onChart=Math.abs(py-chart(px))<cell*1.2||(py>chart(px)&&py<H*.82&&(g[0]%4===0));
+    ctx.fillStyle=inL?(onChart?'#5df02b':'rgba(160,200,255,.75)'):(onChart?'rgba(120,150,190,.45)':'rgba(110,125,150,.28)');ctx.fillText(g[2],px,py)}
+   ctx.strokeStyle='rgba(25,211,255,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(lx,ly,R,0,7);ctx.stroke();
+   ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(lx+R*.72,ly+R*.72);ctx.lineTo(lx+R*1.15,ly+R*1.15);ctx.stroke()}
+ };
+ (function loop(){if(cv._on&&!RM){t+=.016;draw[v]()}else if(!cv._drawn){t=1;draw[v]();cv._drawn=1}requestAnimationFrame(loop)})();
+}
+/* ondas del fondo de servicios */
+{
+ const g=document.getElementById('wv');let h='';
+ for(let i=0;i<7;i++)h+=`<path stroke="url(#wg)" d="" data-k="${i}"/>`;g.innerHTML=h;
+ const ps=[...g.children];let t=0,vis=false;
+ new IntersectionObserver(([e])=>{vis=e.isIntersecting}).observe(document.getElementById('apilado'));
+ const draw=()=>{ps.forEach((p,i)=>{let d='';for(let x=0;x<=1440;x+=60){const y=450+Math.sin(x/260+t+i*.35)*(120+i*18)+Math.cos(x/510-t*.6)*60;d+=(x?'L':'M')+x+' '+y.toFixed(1)+' '}p.setAttribute('d',d)})};
+ draw();(function loop(){if(vis&&!RM){t+=.006;draw()}requestAnimationFrame(loop)})();
+}
+
+/* ---- Logo en partículas ligado al scroll ---- */
+{
+ const sec=document.getElementById('morfo');
+ const m=PSTAR.make(document.getElementById('mcv'),{count:matchMedia('(max-width:700px)').matches?1600:3200,scale:.5,cy:.42,start:1,spin:.15});
+ if(RM)m.now(0);
+ else{let raf=0;const up=()=>{raf=0;const r=sec.getBoundingClientRect(),span=r.height-innerHeight,p=Math.max(0,Math.min(1,-r.top/(span||1)));
+  /* 0 → polvo, 0.45 → logo armado, 1 → gira y se abre */
+  const s=p<.45?1-p/.45:Math.max(0,(p-.75)/.25)*.9;m.set(s);m.spin(p*2.2)};
+  addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(up)},{passive:true});up()}
+}
+
+/* ---- Proceso: figuras que se transforman ---- */
+const GLYPH=[
+ /* descubrir: lupa */ [[40,40,120,120,60,0],[138,140,34,86,17,-45],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]],
+ /* diseñar: cuadrícula */ [[30,30,80,80,14,0],[130,30,80,80,40,0],[30,130,80,80,40,0],[130,130,80,80,14,0],[105,105,30,30,15,45]],
+ /* programar: < / > */ [[34,92,90,22,11,-40],[34,126,90,22,11,40],[116,92,90,22,11,40],[116,126,90,22,11,-40],[109,40,22,160,11,18]],
+ /* lanzar: estrella de 4 puntas */ [[105,10,30,220,15,0],[10,105,220,30,15,0],[90,90,60,60,30,45],[105,10,30,220,15,45],[10,105,220,30,15,45]]];
+{
+ const rects=[...document.querySelectorAll('#pglyph rect')],sec=document.getElementById('proceso');
+ const dots=[...document.querySelectorAll('#pdots i')],nm=document.getElementById('pname'),ds=document.getElementById('pdesc'),ct=document.getElementById('pct'),bar=document.getElementById('pbar2');
+ let cur=-1;
+ const setStep=(i,inst)=>{if(i===cur)return;cur=i;
+  GLYPH[i].forEach((g,k)=>{const r=rects[k],[x,y,w,h,rx,rot]=g;const cx=x+w/2,cy=y+h/2;
+   if(window.gsap&&!inst&&!RM)gsap.to(r,{duration:.9,ease:'expo.inOut',attr:{x,y,width:w,height:h,rx},rotation:rot,svgOrigin:`${cx} ${cy}`,opacity:w?1:0});
+   else{r.setAttribute('x',x);r.setAttribute('y',y);r.setAttribute('width',w);r.setAttribute('height',h);r.setAttribute('rx',rx);r.setAttribute('transform',`rotate(${rot} ${cx} ${cy})`);r.style.opacity=w?1:0}});
+  const st=steps[i];nm.textContent=L(st[0],st[2]);ds.textContent=L(st[1],st[3]);ct.textContent=`${String(i+1).padStart(2,'0')} / ${String(steps.length).padStart(2,'0')}`;
+  dots.forEach((d,k)=>d.classList.toggle('on',k===i));
+ };
+ setStep(0,true);
+ let raf=0;const up=()=>{raf=0;const r=sec.getBoundingClientRect(),span=r.height-innerHeight,p=Math.max(0,Math.min(.9999,-r.top/(span||1)));bar.style.width=(p*100)+'%';setStep(Math.floor(p*GLYPH.length))};
+ addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(up)},{passive:true});up();
+ document.addEventListener('langchange',()=>{const i=cur;cur=-1;setStep(i,true)});
+}
+
+/* ---- Contacto: nombre gigante que sube con el scroll ---- */
+{
+ const big=document.getElementById('bign');let raf=0;
+ if(big&&!RM){const up=()=>{raf=0;const r=big.parentElement.getBoundingClientRect(),p=Math.max(0,Math.min(1,1-(r.top+r.height*.2)/innerHeight));big.style.transform=`translate(-50%,${(1-p)*60}px)`;big.style.opacity=.25+p*.75};addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(up)},{passive:true});up()}
+}
+
+/* ---- Isotipo de partículas en el pie ---- */
+PSTAR.make(document.getElementById('fstar'),{count:700,scale:.42,cy:.5,start:0,spin:.4});
+
+/* ---- Intro: botón Entrar ---- */
+document.addEventListener('introgate',()=>{const b=document.getElementById('enter');b.hidden=false;requestAnimationFrame(()=>b.classList.add('on'));b.focus({preventScroll:true})},{once:true});
+
+
 RENDER.forEach(f=>f());
 
 /* ---- Redes sociales: pega aquí los enlaces ---- */
@@ -914,15 +1238,15 @@ const hero={visible:true};
  let qi=0;
  bot.addEventListener('click',()=>{bot.classList.remove('jolt');void bot.offsetWidth;bot.classList.add('jolt','hot');setTimeout(()=>bot.classList.remove('hot'),900);say(quips[qi++%quips.length])});
  /* reaccionar al desplazamiento */
- const msgs={cifras:'Números reales, sin adornos.',boceto:'Desliza: así nace una web.',planes:'¿Cuál va contigo? El del medio es el favorito.',cotizador:'Arma tu proyecto y te digo qué plan va contigo.',tiktok:'Ahí estoy yo, programando en video.',servicios:'Esto es lo que sabemos hacer.',proyectos:'Proyectos reales, ya publicados.',proceso:'Cuatro pasos, cero sorpresas.',faq:'¿Dudas? Usa el buscador.',redes:'Síguenos: subimos avances seguido.',contacto:'Escribe aquí: me llega directo a WhatsApp.'};
+ const msgs={apilado:'Cada servicio con su propia animación.',morfo:'Mueve el cursor sobre la estrella.',cifras:'Números reales, sin adornos.',boceto:'Desliza: así nace una web.',planes:'¿Cuál va contigo? El del medio es el favorito.',cotizador:'Arma tu proyecto y te digo qué plan va contigo.',tiktok:'Ahí estoy yo, programando en video.',servicios:'Esto es lo que sabemos hacer.',proyectos:'Proyectos reales, ya publicados.',proceso:'Cuatro pasos, cero sorpresas.',faq:'¿Dudas? Usa el buscador.',redes:'Síguenos: subimos avances seguido.',contacto:'Escribe aquí: me llega directo a WhatsApp.'};
  let last='';
  const so=new IntersectionObserver(es=>es.forEach(e=>{
   if(!e.isIntersecting)return;const id=e.target.id;
-  if(id==='inicio'){mbot.classList.remove('on');return}
+  if(id==='inicio'||id==='laboratorio'){mbot.classList.remove('on');return}
   mbot.classList.add('on');
   if(id!==last&&msgs[id]){last=id;say(msgs[id],3200,mbub)}
  }),{threshold:.35});
- ['inicio','cifras','servicios','proyectos','boceto','proceso','planes','cotizador','faq','redes','tiktok','contacto'].forEach(id=>{const s=document.getElementById(id);if(s)so.observe(s)});
+ ['inicio','laboratorio','apilado','morfo','cifras','servicios','proyectos','boceto','proceso','planes','cotizador','faq','redes','tiktok','contacto'].forEach(id=>{const s=document.getElementById(id);if(s)so.observe(s)});
  /* inclinación al desplazar dentro del hero */
  if(!RM){let sr=0;addEventListener('scroll',()=>{if(sr)return;sr=requestAnimationFrame(()=>{sr=0;const y=Math.min(scrollY,500);bot.style.translate=`0 ${y*.08}px`})},{passive:true})}
 }
@@ -980,7 +1304,8 @@ const hero={visible:true};
 
 /* ---- Traducción ES / EN ---- */
 const I18N={
- nav_s:['Servicios','Services'],nav_p:['Proyectos','Projects'],nav_pl:['Planes','Plans'],nav_f:['FAQ','FAQ'],nav_r:['Redes','Social'],nav_c:['Contacto','Contact'],nav_q:['Cotizar','Get a quote'],
+ nav_i:['Inicio','Home'],nav_pr:['Proceso','Process'],enter:['ENTRAR','ENTER'],h2tags:['ESTRATEGIA · DISEÑO · DESARROLLO','STRATEGY · DESIGN · DEVELOPMENT'],lab_k:['El laboratorio','The lab'],lab_h:['Así se ve una web <em>programándose</em>','This is a website <em>being coded</em>'],lab_p:['Código, terminal y publicación en vivo. Doble clic en TAT-Bot para abrir su chat.','Code, terminal and deployment, live. Double-click TAT-Bot to open its chat.'],sk_h1:['Servicios','Services'],sk_h2:['con movimiento','in motion'],mo_p:['Nuestro logo <em>se arma contigo.</em>','Our logo <em>comes together with you.</em>'],mo_s:['MUEVE EL CURSOR · SIGUE BAJANDO','MOVE YOUR CURSOR · KEEP SCROLLING'],pc_h2:['De la idea <em>al lanzamiento</em>','From idea <em>to launch</em>'],ft_t:['Diseñamos y programamos webs para marcas que quieren ser recordadas.','We design and code websites for brands that want to be remembered.'],
+ nav_s:['Servicios','Services'],nav_p:['Proyectos','Projects'],nav_pl:['Planes','Plans'],nav_f:['FAQ','FAQ'],nav_r:['Redes','Social'],nav_c:['Contacto','Contact'],nav_q:['Habla con nosotros','Talk to us'],
  lema:['De la idea a la web','From idea to website'],
  h1:['Tu próxima web, <em>programada en tiempo real</em>','Your next website, <em>coded in real time</em>'],
  hp:['En nuestro laboratorio diseñamos, programamos y publicamos sitios y sistemas a la medida: rápidos, bilingües y listos para Google.','In our lab we design, code and launch custom websites and systems: fast, bilingual and ready for Google.'],
@@ -1027,7 +1352,7 @@ RENDER_ALL(true);
 
 /* ---- Red de nodos en la portada ---- */
 {
- const sec=document.getElementById('inicio'),cv=document.createElement('canvas');cv.id='hnet';cv.setAttribute('aria-hidden','true');sec.prepend(cv);
+ const sec=document.getElementById('laboratorio'),cv=document.createElement('canvas');cv.id='hnet';cv.setAttribute('aria-hidden','true');sec.prepend(cv);
  const ctx=cv.getContext('2d');let W=0,H=0,P=[],mx=-999,my=-999,on=true,dpr=1;
  function size(){dpr=Math.min(2,devicePixelRatio||1);W=sec.clientWidth;H=sec.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);const n=Math.round(Math.min(90,W*H/16000));P=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35}))}
  function frame(){
@@ -1169,6 +1494,16 @@ function saveMsg(m){if(!/^https?:$/.test(location.protocol))return;fetch('/api/m
  if(/^https?:$/.test(location.protocol))fetch('/api/content',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c&&Object.keys(c).length)apply(c)}).catch(()=>{});
 }
 
+/* ---- Navegación: fondo al bajar, enlace activo, Instagram en contacto ---- */
+{
+ const hd=document.querySelector('header');addEventListener('scroll',()=>hd.classList.toggle('sc',scrollY>40),{passive:true});
+ const links=[...document.querySelectorAll('#navl a')];
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('act',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+ links.forEach(a=>{const t=document.querySelector(a.getAttribute('href'));if(t)io.observe(t)});
+ const syncIg=()=>{const a=document.querySelector('#soc a.sc:nth-child(2)'),p=document.getElementById('cpig');if(!a||!p)return;const u=a.getAttribute('href');if(/^https:/.test(u)){p.href=u;p.hidden=false}else p.hidden=true;document.getElementById('cpwa').href='https://wa.me/'+WA};
+ syncIg();document.addEventListener('langchange',syncIg);const t0=setInterval(syncIg,1500);setTimeout(()=>clearInterval(t0),9000);
+}
+
 /* ---- INTRO ---- */
 const intro=document.getElementById('intro'),codeEl=document.getElementById('code'),pbar=document.getElementById('pbar'),stat=document.getElementById('stat');
 const src=[
@@ -1199,6 +1534,7 @@ let done=false,timers=[];
 const wait=ms=>new Promise(r=>timers.push(setTimeout(r,ms)));
 function finish(){if(done)return;done=true;timers.forEach(clearTimeout);intro.classList.add('gone');document.body.style.overflow='';document.dispatchEvent(new Event('introdone'));}
 document.getElementById('skip').addEventListener('click',finish);
+document.getElementById('enter').addEventListener('click',finish);
 async function run(){
  document.body.style.overflow='hidden';
  const total=src.reduce((s,l)=>s+l.replace(/<[^>]+>/g,'').length,0);let typed=0;
@@ -1224,7 +1560,7 @@ async function run(){
  for(const i of wire.querySelectorAll('i')){i.classList.add('on');await wait(140);}
  await wait(450);wire.style.opacity=0;
  document.getElementById('flash').classList.add('go');document.getElementById('reveal').classList.add('on');
- await wait(2600);finish();
+ await wait(1400);document.dispatchEvent(new Event('introgate'));
 }
 if(reduce)finish();else run();
 }
